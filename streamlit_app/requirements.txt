@@ -1,0 +1,24 @@
+# Streamlit
+streamlit==1.31.0
+streamlit-folium==0.18.0
+
+# HTTP Client
+httpx==0.26.0
+requests==2.31.0
+
+# Data processing
+pandas==2.2.0
+numpy==1.26.3
+
+# Maps
+folium==0.15.1
+
+# AI/ML
+sentence-transformers==2.2.2
+rapidfuzz==3.6.1
+
+# Environment
+python-dotenv==1.0.0
+
+# Geolocation
+geopy==2.4.1

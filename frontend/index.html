@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/nhs-logo.svg" />
+    <link rel="apple-touch-icon" href="/nhs-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    
+    <!-- Primary Meta Tags -->
+    <title>NHS Locator - Find Healthcare Facilities Near You</title>
+    <meta name="title" content="NHS Locator - Find Healthcare Facilities Near You" />
+    <meta name="description" content="Find NHS pharmacies, GP surgeries, walk-in centres, and hospitals near you. Get directions, opening hours, and contact details instantly." />
+    <meta name="keywords" content="NHS, pharmacy, GP, doctor, healthcare, hospital, walk-in centre, urgent care, UK health services" />
+    <meta name="author" content="NHS Locator" />
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#005EB8" />
+    <meta name="msapplication-TileColor" content="#005EB8" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nhs-locator.vercel.app/" />
+    <meta property="og:title" content="NHS Locator - Find Healthcare Facilities Near You" />
+    <meta property="og:description" content="Find NHS pharmacies, GP surgeries, walk-in centres, and hospitals near you. Get directions, opening hours, and contact details instantly." />
+    <meta property="og:image" content="/og-image.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://nhs-locator.vercel.app/" />
+    <meta property="twitter:title" content="NHS Locator - Find Healthcare Facilities Near You" />
+    <meta property="twitter:description" content="Find NHS pharmacies, GP surgeries, walk-in centres, and hospitals near you. Get directions, opening hours, and contact details instantly." />
+    <meta property="twitter:image" content="/og-image.png" />
+    
+    <!-- PWA Support -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NHS Locator" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet" />
+    
+    <!-- Prevent Flash of Unstyled Content -->
+    <style>
+      html {
+        background-color: #f8fafc;
+      }
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.loaded {
+        opacity: 1;
+      }
+    </style>
+    <script>
+      // Show body when DOM is ready
+      document.addEventListener('DOMContentLoaded', function() {
+        document.body.classList.add('loaded');
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered:', registration.scope);
+            })
+            .catch((error) => {
+              console.log('SW registration failed:', error);
+            });
+        });
+      }
+    </script>
+    
+    <!-- Fallback for no JavaScript -->
+    <noscript>
+      <div style="padding: 20px; text-align: center; font-family: system-ui, sans-serif;">
+        <h1 style="color: #005EB8;">NHS Locator</h1>
+        <p>Please enable JavaScript to use this application.</p>
+      </div>
+    </noscript>
+  </body>
+</html>
