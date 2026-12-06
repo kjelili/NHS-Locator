@@ -8,7 +8,7 @@
  * - postcodes.io - UK postcode lookup
  */
 
-import { isOpenAt } from '../utils/openingHours';
+import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { Facility, FacilityDetails, FacilityType } from '../types/facility';
 import { SearchResponse, AutocompleteResponse, AutocompleteResult } from '../types/search';
 
@@ -1538,6 +1538,7 @@ function parseOverpassResponse(
       distance_km: Math.round(distance * 100) / 100,
       distance_miles: Math.round(distance * 0.621371 * 100) / 100,
       is_open: isOpen,
+      opening_hours_raw: tags.opening_hours,
       phone: tags.phone || tags['contact:phone'],
       key_services: extractServices(tags, facilityType),
       nhs_url: tags.nhs_url,
@@ -1933,15 +1934,8 @@ class RealDataService {
     // Generate detailed information
     const details: FacilityDetails = {
       ...facility,
-      operating_hours: {
-        monday: { day: 'Monday', open_time: '08:00', close_time: '18:00', is_closed: false, is_24_hours: false },
-        tuesday: { day: 'Tuesday', open_time: '08:00', close_time: '18:00', is_closed: false, is_24_hours: false },
-        wednesday: { day: 'Wednesday', open_time: '08:00', close_time: '18:00', is_closed: false, is_24_hours: false },
-        thursday: { day: 'Thursday', open_time: '08:00', close_time: '18:00', is_closed: false, is_24_hours: false },
-        friday: { day: 'Friday', open_time: '08:00', close_time: '18:00', is_closed: false, is_24_hours: false },
-        saturday: { day: 'Saturday', open_time: '09:00', close_time: '13:00', is_closed: false, is_24_hours: false },
-        sunday: { day: 'Sunday', is_closed: true, is_24_hours: false },
-      },
+      // Only real listed hours; never placeholder hours (a wrong "closed" on an A&E is dangerous)
+      operating_hours: weeklyHours(facility.opening_hours_raw) ?? undefined,
       services: (facility.key_services || []).map((name, i) => ({
         id: `service_${i}`,
         name,

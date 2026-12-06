@@ -82,3 +82,20 @@ describe('parseOpeningHoursRules', () => {
     expect(parseOpeningHoursRules('Mo-Fr')).toBeNull();
   });
 });
+
+import { weeklyHours } from './openingHours';
+
+describe('weeklyHours', () => {
+  it('returns null rather than guessing when hours are missing or unreadable', () => {
+    expect(weeklyHours(undefined)).toBeNull();
+    expect(weeklyHours('by appointment')).toBeNull();
+  });
+
+  it('builds a Monday–Sunday table with closures, split shifts and 24h days', () => {
+    const week = weeklyHours('Mo-Fr 09:00-12:30,13:30-17:30; Sa 10:00-14:00; Su 00:00-24:00')!;
+    expect(week.monday?.display).toBe('09:00–12:30, 13:30–17:30');
+    expect(week.saturday?.display).toBe('10:00–14:00');
+    expect(week.sunday?.is_24_hours).toBe(true);
+    expect(weeklyHours('Mo-Fr 09:00-17:00')!.sunday?.display).toBe('Closed');
+  });
+});
