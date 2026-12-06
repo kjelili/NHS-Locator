@@ -2,6 +2,8 @@
 NHS Digital API Integration Service
 Handles communication with NHS Service Search API
 """
+import logging
+
 import httpx
 from typing import List, Optional, Dict, Any
 from ..config import get_settings
@@ -10,6 +12,9 @@ from ..models.facility import (
     OperatingHours, DayHours, Service
 )
 
+
+
+logger = logging.getLogger("nhs_locator.nhs_api")
 
 class NHSAPIService:
     """Service for interacting with NHS Digital APIs"""
@@ -34,6 +39,8 @@ class NHSAPIService:
         """
         Search for NHS facilities near a location
         """
+        if not self.api_key:
+            return []
         # Convert facility type to NHS API filter
         org_type = self._get_nhs_org_type(facility_type)
         
@@ -54,14 +61,14 @@ class NHSAPIService:
                     f"{self.base_url}/search",
                     params=params,
                     headers=self.headers,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 return self._parse_facilities(data, latitude, longitude)
             except httpx.HTTPError as e:
-                print(f"NHS API error: {e}")
+                logger.warning(f"NHS API error: {e}")
                 return []
     
     async def search_pharmacies(
@@ -72,6 +79,8 @@ class NHSAPIService:
         limit: int = 50
     ) -> List[Facility]:
         """Search for pharmacies specifically"""
+        if not self.api_key:
+            return []
         params = {
             "api-version": "2",
             "latitude": latitude,
@@ -86,14 +95,14 @@ class NHSAPIService:
                     f"{self.base_url}/Pharmacies",
                     params=params,
                     headers=self.headers,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 return self._parse_facilities(data, latitude, longitude, FacilityType.PHARMACY)
             except httpx.HTTPError as e:
-                print(f"NHS Pharmacy API error: {e}")
+                logger.warning(f"NHS Pharmacy API error: {e}")
                 return []
     
     async def search_gp_surgeries(
@@ -104,6 +113,8 @@ class NHSAPIService:
         limit: int = 50
     ) -> List[Facility]:
         """Search for GP surgeries specifically"""
+        if not self.api_key:
+            return []
         params = {
             "api-version": "2",
             "latitude": latitude,
@@ -118,7 +129,7 @@ class NHSAPIService:
                     f"{self.base_url}/Organisations",
                     params=params,
                     headers=self.headers,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -127,24 +138,26 @@ class NHSAPIService:
                 facilities = self._parse_facilities(data, latitude, longitude, FacilityType.GP_SURGERY)
                 return [f for f in facilities if f.type == FacilityType.GP_SURGERY]
             except httpx.HTTPError as e:
-                print(f"NHS GP API error: {e}")
+                logger.warning(f"NHS GP API error: {e}")
                 return []
     
     async def get_facility_details(self, ods_code: str) -> Optional[FacilityDetails]:
         """Get detailed information about a specific facility"""
+        if not self.api_key:
+            return None
         async with httpx.AsyncClient() as client:
             try:
                 response = await client.get(
                     f"{self.base_url}/Organisations/{ods_code}",
                     headers=self.headers,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 return self._parse_facility_details(data)
             except httpx.HTTPError as e:
-                print(f"NHS API error fetching details: {e}")
+                logger.warning(f"NHS API error fetching details: {e}")
                 return None
     
     def _get_nhs_org_type(self, facility_type: Optional[FacilityType]) -> Optional[str]:
@@ -241,7 +254,7 @@ class NHSAPIService:
                 
                 facilities.append(facility)
             except Exception as e:
-                print(f"Error parsing facility: {e}")
+                logger.warning(f"Error parsing facility: {e}")
                 continue
         
         # Sort by distance

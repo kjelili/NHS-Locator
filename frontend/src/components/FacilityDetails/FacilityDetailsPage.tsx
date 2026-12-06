@@ -1,3 +1,4 @@
+import { safeExternalUrl } from '../../utils/url';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -288,11 +289,11 @@ export default function FacilityDetailsPage() {
             )}
 
             {/* Website */}
-            {facility.website && (
+            {safeExternalUrl(facility.website) && (
               <div className="flex items-center gap-3">
                 <Globe className="w-5 h-5 text-slate-400" />
                 <a 
-                  href={facility.website} 
+                  href={safeExternalUrl(facility.website)} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-nhs-blue hover:underline flex items-center gap-1"

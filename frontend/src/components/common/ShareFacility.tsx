@@ -59,11 +59,15 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
   };
 
   const handlePrint = () => {
+    // Facility data comes from crowd-sourced/third-party sources: escape it
+    // before writing into a same-origin window, or a crafted name becomes XSS.
+    const esc = (value: string) =>
+      value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
     const printContent = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>${facility.name} - NHS Locator</title>
+        <title>${esc(facility.name)} - NHS Locator</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
           h1 { color: #005EB8; margin-bottom: 5px; }
@@ -75,34 +79,34 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
         </style>
       </head>
       <body>
-        <h1>${facility.name}</h1>
-        <p class="type">${facility.type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</p>
+        <h1>${esc(facility.name)}</h1>
+        <p class="type">${esc(facility.type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()))}</p>
         
         <div class="section">
           <span class="label">Address:</span>
-          <span class="value">${facility.location.formatted_address || facility.location.city || 'Not available'}</span>
+          <span class="value">${esc(facility.location.formatted_address || facility.location.city || 'Not available')}</span>
         </div>
         
         <div class="section">
           <span class="label">Phone:</span>
-          <span class="value">${facility.phone || 'Not available'}</span>
+          <span class="value">${esc(facility.phone || 'Not available')}</span>
         </div>
         
         <div class="section">
           <span class="label">Distance:</span>
-          <span class="value">${facility.distance_miles?.toFixed(1)} miles</span>
+          <span class="value">${facility.distance_miles != null ? `${facility.distance_miles.toFixed(1)} miles` : 'Not available'}</span>
         </div>
         
         ${facility.key_services ? `
         <div class="section">
           <span class="label">Services:</span>
-          <span class="value">${facility.key_services.join(', ')}</span>
+          <span class="value">${esc(facility.key_services.join(', '))}</span>
         </div>
         ` : ''}
         
         <div class="footer">
           Printed from NHS Locator - ${new Date().toLocaleDateString()}
-          <br>Find more NHS services at ${window.location.origin}
+          <br>Find more NHS services at ${esc(window.location.origin)}
         </div>
       </body>
       </html>

@@ -4,7 +4,7 @@ Facility data models for NHS Locator
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from enum import Enum
-from datetime import time
+from datetime import datetime, time
 
 
 class FacilityType(str, Enum):
@@ -52,20 +52,35 @@ class OperatingHours(BaseModel):
     sunday: Optional[DayHours] = None
     bank_holidays: Optional[str] = None
     
-    def is_open_now(self) -> bool:
-        """Check if facility is currently open"""
-        from datetime import datetime
-        now = datetime.now()
-        day_name = now.strftime("%A").lower()
-        day_hours = getattr(self, day_name, None)
-        
-        if day_hours is None or day_hours.is_closed:
-            return False
-        if day_hours.is_24_hours:
+    def is_open_now(self, now: Optional[datetime] = None) -> bool:
+        """Check if facility is currently open (UK local time, handles overnight hours)"""
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+
+        london = ZoneInfo("Europe/London")
+        now = now.astimezone(london) if now else datetime.now(london)
+        current = now.strftime("%H:%M")
+
+        def hours_for(day: datetime) -> Optional[DayHours]:
+            return getattr(self, day.strftime("%A").lower(), None)
+
+        def is_overnight(h: DayHours) -> bool:
+            return bool(h.open_time and h.close_time and h.close_time <= h.open_time)
+
+        # Still inside yesterday's overnight opening (e.g. 22:00-02:00)?
+        yesterday = hours_for(now - timedelta(days=1))
+        if yesterday and not yesterday.is_closed and is_overnight(yesterday) and current < yesterday.close_time:
             return True
-        if day_hours.open_time and day_hours.close_time:
-            current_time = now.strftime("%H:%M")
-            return day_hours.open_time <= current_time <= day_hours.close_time
+
+        today = hours_for(now)
+        if today is None or today.is_closed:
+            return False
+        if today.is_24_hours:
+            return True
+        if today.open_time and today.close_time:
+            if is_overnight(today):
+                return current >= today.open_time
+            return today.open_time <= current < today.close_time
         return False
 
 

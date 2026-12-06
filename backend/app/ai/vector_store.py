@@ -2,12 +2,17 @@
 Vector Store using FAISS
 Stores and searches facility embeddings for semantic search
 """
+import logging
+
 import numpy as np
 from typing import List, Tuple, Optional, Dict, Any
 import json
 import os
 from .embeddings import get_embedding_service
 
+
+
+logger = logging.getLogger("nhs_locator.ai")
 
 class VectorStore:
     """FAISS-based vector store for semantic search"""
@@ -25,7 +30,7 @@ class VectorStore:
             self._faiss = faiss
             self._faiss_available = True
         except ImportError:
-            print("FAISS not available, using numpy-based similarity search")
+            logger.info("FAISS not available, using numpy-based similarity search")
             self._faiss = None
             self._embeddings_list = []  # Fallback storage
     
@@ -258,7 +263,7 @@ class VectorStore:
             
             return True
         except Exception as e:
-            print(f"Error loading vector store: {e}")
+            logger.warning("Error loading vector store: %s", e)
             return False
 
 
