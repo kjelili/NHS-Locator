@@ -15,6 +15,7 @@ interface UseSearchReturn {
   relatedSearches: string[];
   search: (query?: string) => Promise<void>;
   quickSearch: (type: string, radiusKm?: number) => Promise<void>;
+  multiSearch: (types: string[], radiusKm?: number) => Promise<void>;
   loadMore: () => Promise<void>;
   clearResults: () => void;
   clearError: () => void;
@@ -155,6 +156,49 @@ export function useSearch(): UseSearchReturn {
     }
   }, [setSearchResults, setIsSearching]);
 
+  // Search several service types at once (e.g. picked on the welcome screen).
+  // Runs one type at a time: the first call fetches the area, the rest hit the cache.
+  const multiSearch = useCallback(async (types: string[], radiusKm: number = 10) => {
+    if (types.length === 0) return;
+    const currentLocation = useAppStore.getState().userLocation;
+    const lat = currentLocation?.latitude ?? 51.5074;
+    const lng = currentLocation?.longitude ?? -0.1278;
+
+    setIsLoading(true);
+    setIsSearching(true);
+    setError(null);
+
+    try {
+      const seen = new Set<string>();
+      const merged: Facility[] = [];
+      let failures = 0;
+      for (const type of types) {
+        try {
+          for (const f of await searchApi.quickSearch(type, lat, lng, radiusKm)) {
+            if (!seen.has(f.id)) {
+              seen.add(f.id);
+              merged.push(f);
+            }
+          }
+        } catch (err) {
+          failures += 1;
+          console.error('Search failed for', type, err);
+        }
+      }
+      if (failures === types.length) throw new Error('All searches failed');
+      merged.sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity));
+      setResults(merged);
+      setSearchResults(merged);
+      setTotal(merged.length);
+      setHasMore(false);
+    } catch {
+      setError('Failed to search. Please try again.');
+    } finally {
+      setIsLoading(false);
+      setIsSearching(false);
+    }
+  }, [setSearchResults, setIsSearching]);
+
   const loadMore = useCallback(async () => {
     if (!hasMore || isLoading) return;
 
@@ -215,6 +259,7 @@ export function useSearch(): UseSearchReturn {
     relatedSearches,
     search,
     quickSearch,
+    multiSearch,
     loadMore,
     clearResults,
     clearError,
