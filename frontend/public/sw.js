@@ -138,8 +138,8 @@ self.addEventListener('push', (event) => {
   
   const options = {
     body: data.body || 'New notification from NHS Locator',
-    icon: '/icons/icon-192x192.png',
-    badge: '/icons/badge-72x72.png',
+    icon: '/nhs-logo.svg',
+    badge: '/nhs-logo.svg',
     vibrate: [100, 50, 100],
     data: {
       url: data.url || '/',

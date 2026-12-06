@@ -1,0 +1,4 @@
+backend
+streamlit_app
+*.docx
+docker-compose.yml
