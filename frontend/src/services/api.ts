@@ -10,8 +10,11 @@ import { SearchQuery, SearchResponse, AutocompleteResponse } from '../types/sear
 import { realDataService } from './realData';
 import { mockDataService } from './mockData';
 
-// API base URL - uses Vite proxy in development
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+// Backend API base URL. In dev, defaults to the Vite proxy (/api -> localhost:8000).
+// In production it's only used when VITE_API_BASE_URL is set; otherwise the app
+// talks to public APIs directly (static hosting such as Vercel has no backend).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? '/api' : '');
+const BACKEND_CONFIGURED = API_BASE_URL !== '';
 
 // Flag to track if backend is available
 let backendAvailable: boolean | null = null;
@@ -28,13 +31,17 @@ const api: AxiosInstance = axios.create({
 
 // Check if backend is available
 async function checkBackend(): Promise<boolean> {
+  if (!BACKEND_CONFIGURED) return false;
   if (backendAvailable !== null) return backendAvailable;
   if (checkingBackend) return false;
   
   checkingBackend = true;
   try {
-    const response = await axios.get(`${API_BASE_URL.replace('/api', '')}/health`, { timeout: 3000 });
-    backendAvailable = response.status === 200;
+    const healthUrl = `${API_BASE_URL.replace(/\/api\/?$/, '')}/health`;
+    const response = await axios.get(healthUrl, { timeout: 3000 });
+    // Require the backend's JSON health payload: SPA hosts (Vercel, Vite dev)
+    // answer unknown paths with index.html and a 200, which isn't a backend.
+    backendAvailable = response.status === 200 && response.data?.status === 'healthy';
   } catch {
     backendAvailable = false;
   }
@@ -50,11 +57,19 @@ async function checkBackend(): Promise<boolean> {
 }
 
 // Check backend on startup
-checkBackend();
+if (BACKEND_CONFIGURED) checkBackend();
 
 // Response interceptor for error handling
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Guard against HTML (e.g. an SPA fallback page) masquerading as API data
+    const contentType = String(response.headers['content-type'] || '');
+    if (!contentType.includes('application/json')) {
+      backendAvailable = false;
+      return Promise.reject(new Error(`Unexpected API response type: ${contentType || 'unknown'}`));
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     if (!error.response || error.code === 'ERR_NETWORK') {
       backendAvailable = false;

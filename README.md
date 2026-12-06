@@ -171,13 +171,20 @@ npm run preview  # Preview production build
 
 The production build is output to `frontend/dist/`.
 
-### Deployment
+### Deployment (Vercel)
 
-The frontend can be deployed to:
-- **Vercel**: `vercel --prod`
-- **Netlify**: `netlify deploy --prod --dir=dist`
-- **Docker**: See `frontend/Dockerfile`
-- **Any static host**: Upload `dist/` folder
+The repo root has a `vercel.json` that builds the frontend and serves it as a single-page app (deep links like `/favorites` work).
+
+1. In Vercel: **Add New → Project → Import** `kjelili/NHS-Locator`.
+2. Leave **Root Directory** as the repo root and **Framework Preset** as *Other*: `vercel.json` sets the install, build and output commands.
+3. Environment variables (all optional):
+   - `VITE_GOOGLE_MAPS_API_KEY`: enables the Google map view. Restrict the key to your Vercel domain in Google Cloud.
+   - `VITE_API_BASE_URL`: only if you host the FastAPI backend separately (e.g. `https://your-api.example.com/api`). Add your Vercel domain to the backend's `CORS_ORIGINS`.
+4. Deploy.
+
+With no `VITE_API_BASE_URL`, the app calls public APIs directly from the browser (OpenStreetMap Overpass, postcodes.io, Nominatim, NHS ODS), so no backend is needed. `backend/` and `streamlit_app/` are excluded from the Vercel upload.
+
+CLI alternative, from the repo root: `npx vercel --prod`.
 
 ## Design System
 
