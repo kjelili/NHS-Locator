@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Loader2, Search, AlertCircle, RefreshCw, ArrowLeft, Navigation, Stethoscope, History } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
@@ -20,7 +21,10 @@ import ComparePanel from '../Compare/ComparePanel';
 export default function Home() {
   const { userLocation, viewMode, searchResults, setSearchResults, setUserLocation, hasGrantedLocationPermission } = useAppStore();
   const { locationName, isLoading: isLoadingLocation, requestLocation } = useLocation();
-  const { results, isLoading: isSearching, search, quickSearch, clearResults, error: searchError } = useSearch();
+  const { results, isLoading: isSearching, search, quickSearch, multiSearch, clearResults, error: searchError } = useSearch();
+  const routerLocation = useRouterLocation();
+  const navigate = useNavigate();
+  const ranWelcomeSearch = useRef(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showPostcodeSearch, setShowPostcodeSearch] = useState(false);
   const [showSymptomChecker, setShowSymptomChecker] = useState(false);
@@ -65,6 +69,16 @@ export default function Home() {
       console.log('📍 Using cached location:', userLocation.name, userLocation.latitude.toFixed(4), userLocation.longitude.toFixed(4));
     }
   }, []);
+
+  // Services picked on the welcome screen arrive as router state: search them once
+  useEffect(() => {
+    const services = (routerLocation.state as { services?: string[] } | null)?.services;
+    if (!services?.length || ranWelcomeSearch.current) return;
+    ranWelcomeSearch.current = true;
+    multiSearch(services);
+    // Clear the state so a refresh or back-navigation doesn't search again
+    navigate(routerLocation.pathname, { replace: true, state: null });
+  }, [routerLocation, multiSearch, navigate]);
 
   const displayResults = results.length > 0 ? results : searchResults;
   const hasResults = displayResults.length > 0;
@@ -298,7 +312,7 @@ export default function Home() {
                 </div>
                 
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3 sm:mb-4">
-                  Find Healthcare Near You
+                  Find Services Near You
                 </h2>
                 
                 <p className="text-slate-600 mb-6 sm:mb-8 leading-relaxed">

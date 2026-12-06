@@ -4,10 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MapPin, Search, Heart, Shield, ChevronRight, Loader2, 
   Pill, Stethoscope, Clock, Navigation, Sparkles, CheckCircle,
-  Building2, Users, Zap
+  Building2, Users, Zap, Smile, Eye, Brain, Check
 } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
 import { useLocation } from '../../hooks/useLocation';
+import { locationApi } from '../../services/api';
+import { realDataService } from '../../services/realData';
 
 // Feature cards with descriptions
 const features = [
@@ -25,8 +27,8 @@ const features = [
   },
   {
     icon: Clock,
-    title: 'Real-time Info',
-    description: 'See opening hours, wait times, and availability instantly',
+    title: 'Opening Hours',
+    description: 'See opening hours and whether a service is open now',
     gradient: 'from-amber-500 to-orange-500',
   },
   {
@@ -39,25 +41,84 @@ const features = [
 
 // Stats for credibility
 const stats = [
-  { value: '40,000+', label: 'NHS Facilities' },
-  { value: '24/7', label: 'Availability Data' },
+  { value: '8', label: 'Service types' },
+  { value: 'UK-wide', label: 'Coverage' },
   { value: '100%', label: 'Free to Use' },
 ];
 
-// Service types
+// Service types the user can pick; `type` is passed to the search
 const serviceTypes = [
-  { icon: Pill, label: 'Pharmacies', color: 'bg-emerald-100 text-emerald-700' },
-  { icon: Stethoscope, label: 'GP Surgeries', color: 'bg-blue-100 text-blue-700' },
-  { icon: Building2, label: 'Hospitals', color: 'bg-amber-100 text-amber-700' },
-  { icon: Users, label: 'Walk-in Centres', color: 'bg-purple-100 text-purple-700' },
+  { type: 'pharmacy', icon: Pill, label: 'Pharmacies', color: 'bg-emerald-50 text-emerald-700' },
+  { type: 'gp_surgery', icon: Stethoscope, label: 'GP Surgeries', color: 'bg-blue-50 text-blue-700' },
+  { type: 'dental', icon: Smile, label: 'Dentists', color: 'bg-cyan-50 text-cyan-700' },
+  { type: 'hospital', icon: Building2, label: 'Hospitals', color: 'bg-amber-50 text-amber-700' },
+  { type: 'walk_in_centre', icon: Users, label: 'Walk-in Centres', color: 'bg-purple-50 text-purple-700' },
+  { type: 'urgent_care', icon: Zap, label: 'Urgent Care', color: 'bg-red-50 text-red-700' },
+  { type: 'optician', icon: Eye, label: 'Opticians', color: 'bg-indigo-50 text-indigo-700' },
+  { type: 'mental_health', icon: Brain, label: 'Mental Health', color: 'bg-pink-50 text-pink-700' },
 ];
+
+const UK_POSTCODE = /^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$/i;
 
 export default function Welcome() {
   const navigate = useNavigate();
-  const { setHasSeenWelcome } = useAppStore();
+  const { setHasSeenWelcome, setUserLocation } = useAppStore();
   const { requestLocation, isLoading, error } = useLocation();
   const [step, setStep] = useState<'landing' | 'location'>('landing');
   const [isVisible, setIsVisible] = useState(false);
+  const [postcode, setPostcode] = useState('');
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isFinding, setIsFinding] = useState(false);
+
+  const toggleService = (type: string) => {
+    setFormError(null);
+    setSelectedServices((current) =>
+      current.includes(type) ? current.filter((t) => t !== type) : [...current, type]
+    );
+  };
+
+  const handleFindServices = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedServices.length === 0) {
+      setFormError('Choose at least one service.');
+      return;
+    }
+    const trimmed = postcode.trim();
+    if (trimmed && !UK_POSTCODE.test(trimmed)) {
+      setFormError('That doesn\'t look like a UK postcode. Try something like NE1 8ST.');
+      return;
+    }
+
+    setIsFinding(true);
+    setFormError(null);
+    try {
+      if (trimmed) {
+        const result = await locationApi.lookupPostcode(trimmed);
+        if (!result) {
+          setFormError('Postcode not found. Please check it and try again.');
+          return;
+        }
+        realDataService.clearCache();
+        setUserLocation({
+          latitude: result.latitude,
+          longitude: result.longitude,
+          name: result.name,
+          timestamp: Date.now(),
+        });
+      } else {
+        await requestLocation();
+        if (!useAppStore.getState().userLocation) {
+          setFormError('We couldn\'t get your location. Enter a postcode instead.');
+          return;
+        }
+      }
+      setHasSeenWelcome(true);
+      navigate('/', { state: { services: selectedServices } });
+    } finally {
+      setIsFinding(false);
+    }
+  };
 
   useEffect(() => {
     setIsVisible(true);
@@ -164,7 +225,7 @@ export default function Welcome() {
                   <div className="flex items-center gap-2 sm:gap-3">
                     <div className="hidden sm:flex items-center gap-1 text-sm text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full">
                       <Shield className="w-4 h-4" />
-                      <span className="font-medium">NHS Verified</span>
+                      <span className="font-medium">Free &amp; independent</span>
                     </div>
                   </div>
                 </div>
@@ -209,50 +270,85 @@ export default function Welcome() {
                       Get directions, opening hours, and contact details all in one place.
                     </motion.p>
 
-                    {/* CTA Buttons */}
-                    <motion.div 
+                    {/* Search card: postcode -> pick services -> search */}
+                    <motion.form
                       variants={itemVariants}
-                      className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
+                      onSubmit={handleFindServices}
+                      className="mt-8 sm:mt-10 mx-auto max-w-3xl bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl
+                               border border-slate-200/60 p-5 sm:p-8 text-left"
+                      noValidate
                     >
-                      <button
-                        onClick={handleGetStarted}
-                        className="group w-full sm:w-auto bg-gradient-to-r from-nhs-blue to-nhs-dark-blue text-white 
-                                 font-semibold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 
-                                 shadow-xl shadow-nhs-blue/25 hover:shadow-2xl hover:shadow-nhs-blue/30
-                                 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
-                      >
-                        <MapPin className="w-5 h-5" />
-                        Find Healthcare Near Me
-                        <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      </button>
-                      <button
-                        onClick={handleSkipLocation}
-                        className="w-full sm:w-auto bg-white text-slate-700 font-medium px-8 py-4 rounded-2xl
-                                 border-2 border-slate-200 hover:border-nhs-blue/30 hover:bg-slate-50
-                                 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
-                      >
-                        Browse by Postcode
-                      </button>
-                    </motion.div>
+                      {/* 1. Postcode */}
+                      <label htmlFor="welcome-postcode" className="block text-sm font-semibold text-slate-800">
+                        1. Your postcode
+                      </label>
+                      <div className="mt-2 relative">
+                        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" aria-hidden="true" />
+                        <input
+                          id="welcome-postcode"
+                          type="text"
+                          inputMode="text"
+                          autoComplete="postal-code"
+                          placeholder="e.g. NE1 8ST"
+                          value={postcode}
+                          onChange={(e) => { setPostcode(e.target.value); setFormError(null); }}
+                          className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-slate-200 text-lg uppercase
+                                   placeholder:normal-case focus:border-nhs-blue focus:outline-none"
+                        />
+                      </div>
+                      <p className="mt-2 text-sm text-slate-500">Leave blank to use your current location.</p>
 
-                    {/* Service Types Pills */}
-                    <motion.div 
-                      variants={itemVariants}
-                      className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
-                    >
-                      {serviceTypes.map((service, index) => (
-                        <motion.div
-                          key={service.label}
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.5 + index * 0.1 }}
-                          className={`flex items-center gap-2 ${service.color} px-4 py-2 rounded-full shadow-sm`}
-                        >
-                          <service.icon className="w-4 h-4" />
-                          <span className="text-sm font-medium">{service.label}</span>
-                        </motion.div>
-                      ))}
-                    </motion.div>
+                      {/* 2. Services */}
+                      <fieldset className="mt-6">
+                        <legend className="block text-sm font-semibold text-slate-800">
+                          2. Choose the services you need
+                        </legend>
+                        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                          {serviceTypes.map((service) => {
+                            const isSelected = selectedServices.includes(service.type);
+                            return (
+                              <button
+                                key={service.type}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => toggleService(service.type)}
+                                className={`flex items-center gap-2 px-3 py-3 rounded-2xl border-2 text-sm font-medium transition-all
+                                  ${isSelected
+                                    ? 'border-nhs-blue bg-nhs-blue/10 text-nhs-blue'
+                                    : `border-transparent ${service.color} hover:border-slate-300`}`}
+                              >
+                                {isSelected
+                                  ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  : <service.icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                                <span>{service.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+
+                      {(formError || error) && (
+                        <p role="alert" className="mt-4 text-sm font-medium text-red-600">{formError || error}</p>
+                      )}
+
+                      {/* 3. Search */}
+                      <button
+                        type="submit"
+                        disabled={isFinding}
+                        className="group mt-6 w-full bg-gradient-to-r from-nhs-blue to-nhs-dark-blue text-white
+                                 font-semibold px-8 py-4 rounded-2xl flex items-center justify-center gap-2
+                                 shadow-xl shadow-nhs-blue/25 hover:shadow-2xl hover:shadow-nhs-blue/30
+                                 disabled:opacity-70 transition-all duration-200"
+                      >
+                        {isFinding
+                          ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                          : <Search className="w-5 h-5" aria-hidden="true" />}
+                        Find Services Near Me
+                        {selectedServices.length > 0 && !isFinding && (
+                          <span className="ml-1 text-sm font-normal opacity-80">({selectedServices.length} selected)</span>
+                        )}
+                      </button>
+                    </motion.form>
                   </motion.div>
                 </div>
               </div>
