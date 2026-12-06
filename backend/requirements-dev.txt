@@ -1,0 +1,10 @@
+# Lightweight set for tests/CI: the app falls back gracefully without
+# sentence-transformers / faiss, so the heavy ML deps aren't needed here.
+fastapi==0.109.0
+httpx==0.26.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-dotenv==1.0.0
+rapidfuzz==3.6.1
+numpy==1.26.3
+pytest==8.3.4

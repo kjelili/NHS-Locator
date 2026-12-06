@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
+import logging
 import time
 
 from .config import get_settings
@@ -17,28 +18,39 @@ from .routers import (
 )
 
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("nhs_locator")
+
+
 # Lifespan context manager for startup/shutdown
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Handle startup and shutdown events"""
     # Startup
-    print("🏥 NHS Locator API starting up...")
+    logger.info("NHS Locator API starting up")
     settings = get_settings()
-    print(f"📍 Default location: {settings.default_latitude}, {settings.default_longitude}")
+    logger.info("Default location: %s, %s", settings.default_latitude, settings.default_longitude)
+    for name, ok in [
+        ("NHS_API_KEY", settings.nhs_api_configured),
+        ("GOOGLE_PLACES_API_KEY", settings.google_places_configured),
+        ("GOOGLE_MAPS_API_KEY", settings.google_maps_configured),
+    ]:
+        if not ok:
+            logger.warning("%s not set: dependent features are disabled", name)
     
     # Pre-load AI models (optional, for faster first search)
     try:
         from .ai.embeddings import get_embedding_service
         embedding_service = get_embedding_service()
         _ = embedding_service.model  # Trigger lazy loading
-        print("🤖 AI embedding model loaded")
+        logger.info("AI embedding model loaded")
     except Exception as e:
-        print(f"⚠️ AI model pre-loading skipped: {e}")
+        logger.warning("AI model pre-loading skipped: %s", e)
     
     yield
     
     # Shutdown
-    print("👋 NHS Locator API shutting down...")
+    logger.info("NHS Locator API shutting down")
 
 
 # Create FastAPI app
@@ -69,15 +81,9 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:5173",
-        "https://nhs-locator.vercel.app",  # Production frontend
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,  # no cookies/auth are used
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -126,8 +132,9 @@ async def health_check():
         "status": "healthy",
         "services": {
             "api": "up",
-            "nhs_api": "configured",
-            "google_api": "configured",
+            "nhs_api": "configured" if settings.nhs_api_configured else "not_configured",
+            "google_places": "configured" if settings.google_places_configured else "not_configured",
+            "google_maps": "configured" if settings.google_maps_configured else "not_configured",
         }
     }
 
@@ -136,6 +143,7 @@ async def health_check():
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """Handle unexpected errors"""
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
         content={

@@ -2,11 +2,17 @@
 Geocoding Service
 Handles address-to-coordinates and reverse geocoding
 """
+import logging
+
 import httpx
 from typing import Optional, Tuple, List, Dict, Any
+from urllib.parse import quote
 from ..config import get_settings
 from ..models.facility import Location
 
+
+
+logger = logging.getLogger("nhs_locator.geocoding")
 
 class GeocodingService:
     """Service for geocoding and reverse geocoding"""
@@ -18,8 +24,16 @@ class GeocodingService:
     
     async def geocode(self, address: str) -> Optional[Location]:
         """
-        Convert an address or postcode to coordinates
+        Convert an address or postcode to coordinates.
+        UK postcodes go to postcodes.io first (free, authoritative, no key);
+        everything else uses Google Geocoding when a key is configured.
         """
+        if self.validate_uk_postcode(address):
+            location = await self._geocode_postcode(address)
+            if location:
+                return location
+        if not self.api_key:
+            return None
         params = {
             "address": address,
             "key": self.api_key,
@@ -32,13 +46,13 @@ class GeocodingService:
                 response = await client.get(
                     self.base_url,
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 if data.get("status") != "OK":
-                    print(f"Geocoding error: {data.get('status')}")
+                    logger.warning(f"Geocoding error: {data.get('status')}")
                     return None
                 
                 results = data.get("results", [])
@@ -47,7 +61,7 @@ class GeocodingService:
                 
                 return self._parse_geocode_result(results[0])
             except httpx.HTTPError as e:
-                print(f"Geocoding API error: {e}")
+                logger.warning(f"Geocoding API error: {e}")
                 return None
     
     async def reverse_geocode(
@@ -58,6 +72,8 @@ class GeocodingService:
         """
         Convert coordinates to an address
         """
+        if not self.api_key:
+            return Location(latitude=latitude, longitude=longitude)
         params = {
             "latlng": f"{latitude},{longitude}",
             "key": self.api_key,
@@ -69,7 +85,7 @@ class GeocodingService:
                 response = await client.get(
                     self.base_url,
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -90,7 +106,7 @@ class GeocodingService:
                 
                 return self._parse_geocode_result(results[0])
             except httpx.HTTPError as e:
-                print(f"Reverse geocoding error: {e}")
+                logger.warning(f"Reverse geocoding error: {e}")
                 return Location(
                     latitude=latitude,
                     longitude=longitude,
@@ -105,6 +121,8 @@ class GeocodingService:
         """
         Get address autocomplete suggestions
         """
+        if not self.api_key:
+            return []
         params = {
             "input": query,
             "key": self.api_key,
@@ -121,7 +139,7 @@ class GeocodingService:
                 response = await client.get(
                     "https://maps.googleapis.com/maps/api/place/autocomplete/json",
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -137,7 +155,7 @@ class GeocodingService:
                     for p in predictions
                 ]
             except httpx.HTTPError as e:
-                print(f"Address autocomplete error: {e}")
+                logger.warning(f"Address autocomplete error: {e}")
                 return []
     
     async def get_location_name(
@@ -160,6 +178,31 @@ class GeocodingService:
         
         return "Current Location"
     
+    async def _geocode_postcode(self, postcode: str) -> Optional[Location]:
+        """Look up a UK postcode via postcodes.io"""
+        url = f"{self.settings.postcodes_io_url}/postcodes/{quote(postcode.strip())}"
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get(url, timeout=self.settings.upstream_timeout)
+            if response.status_code != 200:
+                return None
+            result = response.json().get("result") or {}
+            if result.get("latitude") is None or result.get("longitude") is None:
+                return None
+            return Location(
+                latitude=result["latitude"],
+                longitude=result["longitude"],
+                city=result.get("admin_district"),
+                county=result.get("admin_county"),
+                postcode=result.get("postcode"),
+                formatted_address=", ".join(
+                    filter(None, [result.get("admin_ward"), result.get("admin_district"), result.get("postcode")])
+                ),
+            )
+        except (httpx.HTTPError, ValueError) as e:
+            logger.warning(f"postcodes.io error: {e}")
+            return None
+
     def validate_uk_postcode(self, postcode: str) -> bool:
         """
         Validate if a string looks like a UK postcode

@@ -2,7 +2,12 @@
 AI Search Service
 Orchestrates all AI components for intelligent facility search
 """
+import asyncio
+import logging
 from typing import List, Optional, Dict, Any, Tuple
+
+from fastapi import HTTPException
+from starlette.concurrency import run_in_threadpool
 from ..models.facility import Facility, FacilityDetails, FacilityType
 from ..models.search import (
     SearchQuery, SearchFilters, SearchResponse,
@@ -15,6 +20,9 @@ from ..ai.ranking import get_ranking_service
 from .nhs_api import get_nhs_service
 from .google_places import get_google_places_service
 from .geocoding import get_geocoding_service
+
+
+logger = logging.getLogger("nhs_locator.ai_search")
 
 
 class AISearchService:
@@ -58,7 +66,8 @@ class AISearchService:
             service_intents = self.fuzzy_matcher.extract_service_intent(corrected_query)
             
             # Generate query embedding for semantic search
-            query_embedding = self.embedding_service.encode_query(corrected_query)
+            # Model inference is CPU-bound: keep it off the event loop
+            query_embedding = await run_in_threadpool(self.embedding_service.encode_query, corrected_query)
             
             # Search vector store for semantically similar facilities
             if self.vector_store.size > 0:
@@ -79,7 +88,7 @@ class AISearchService:
         )
         
         # Add facilities to vector store for future searches
-        await self._index_facilities(facilities)
+        await run_in_threadpool(self._index_facilities, facilities)
         
         # Apply filters
         if query.filters:
@@ -150,7 +159,7 @@ class AISearchService:
         
         # 3. Semantic search in vector store
         if self.vector_store.size > 0 and len(query) >= 2:
-            query_embedding = self.embedding_service.encode_query(query)
+            query_embedding = await run_in_threadpool(self.embedding_service.encode_query, query)
             semantic_results = self.vector_store.search(
                 query_embedding,
                 k=5,
@@ -239,19 +248,17 @@ class AISearchService:
         if query.latitude is not None and query.longitude is not None:
             return query.latitude, query.longitude
         
-        # Geocode postcode
-        if query.postcode:
-            location = await self.geocoding_service.geocode(query.postcode)
+        # Geocode postcode / address. If the caller asked for a specific place and
+        # we can't find it, say so — silently searching the default city would
+        # show results for the wrong area.
+        place = query.postcode or query.address
+        if place:
+            location = await self.geocoding_service.geocode(place)
             if location:
                 return location.latitude, location.longitude
+            raise HTTPException(status_code=400, detail=f"Could not find location: {place}")
         
-        # Geocode address
-        if query.address:
-            location = await self.geocoding_service.geocode(query.address)
-            if location:
-                return location.latitude, location.longitude
-        
-        # Default to Newcastle upon Tyne
+        # No location given: default (Newcastle upon Tyne)
         from ..config import get_settings
         settings = get_settings()
         return settings.default_latitude, settings.default_longitude
@@ -265,49 +272,38 @@ class AISearchService:
         filters: Optional[SearchFilters] = None
     ) -> List[Facility]:
         """Fetch facilities from NHS and Google APIs"""
+        if facility_type == FacilityType.PHARMACY:
+            nhs_call = self.nhs_service.search_pharmacies(latitude, longitude, radius_km)
+        elif facility_type == FacilityType.GP_SURGERY:
+            nhs_call = self.nhs_service.search_gp_surgeries(latitude, longitude, radius_km)
+        else:
+            nhs_call = self.nhs_service.search_facilities(latitude, longitude, radius_km, facility_type)
+
+        keyword = f"NHS {facility_type.value.replace('_', ' ')}" if facility_type else None
+        google_call = self.google_service.search_nearby(
+            latitude=latitude,
+            longitude=longitude,
+            radius_meters=int(radius_km * 1000),
+            facility_type=facility_type,
+            keyword=keyword,
+        )
+
+        # Query both sources concurrently; one failing must not sink the other
+        nhs_result, google_result = await asyncio.gather(nhs_call, google_call, return_exceptions=True)
+
         all_facilities: List[Facility] = []
-        
-        # Fetch from NHS API
-        try:
-            if facility_type == FacilityType.PHARMACY:
-                nhs_facilities = await self.nhs_service.search_pharmacies(
-                    latitude, longitude, radius_km
-                )
-            elif facility_type == FacilityType.GP_SURGERY:
-                nhs_facilities = await self.nhs_service.search_gp_surgeries(
-                    latitude, longitude, radius_km
-                )
-            else:
-                nhs_facilities = await self.nhs_service.search_facilities(
-                    latitude, longitude, radius_km, facility_type
-                )
-            
-            all_facilities.extend(nhs_facilities)
-        except Exception as e:
-            print(f"Error fetching from NHS API: {e}")
-        
-        # Supplement with Google Places
-        try:
-            keyword = None
-            if facility_type:
-                keyword = f"NHS {facility_type.value.replace('_', ' ')}"
-            
-            google_facilities = await self.google_service.search_nearby(
-                latitude=latitude,
-                longitude=longitude,
-                radius_meters=int(radius_km * 1000),
-                facility_type=facility_type,
-                keyword=keyword
-            )
-            
+        if isinstance(nhs_result, BaseException):
+            logger.warning(f"Error fetching from NHS API: {nhs_result}")
+        else:
+            all_facilities.extend(nhs_result)
+
+        if isinstance(google_result, BaseException):
+            logger.warning(f"Error fetching from Google API: {google_result}")
+        else:
             # Deduplicate against NHS results
             nhs_names = {f.name.lower() for f in all_facilities}
-            for gf in google_facilities:
-                if gf.name.lower() not in nhs_names:
-                    all_facilities.append(gf)
-        except Exception as e:
-            print(f"Error fetching from Google API: {e}")
-        
+            all_facilities.extend(gf for gf in google_result if gf.name.lower() not in nhs_names)
+
         # Final deduplication using fuzzy matching
         deduplicated = self.fuzzy_matcher.deduplicate_facilities(
             [f.model_dump() for f in all_facilities],
@@ -317,7 +313,7 @@ class AISearchService:
         
         return [Facility(**f) for f in deduplicated]
     
-    async def _index_facilities(self, facilities: List[Facility]):
+    def _index_facilities(self, facilities: List[Facility]):
         """Index facilities in vector store for future searches"""
         for facility in facilities:
             if self.vector_store.get_metadata(facility.id):

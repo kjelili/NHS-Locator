@@ -116,20 +116,48 @@ nhs-locator/
 
 ## Environment Variables
 
+Copy the examples and fill in what you have. **Every key is optional**: features that need a missing key are switched off; the app still starts.
+
+```bash
+cp frontend/.env.example frontend/.env
+cp backend/.env.example backend/.env
+```
+
 ### Frontend (.env)
 ```env
-# Optional - app works without these
 VITE_API_BASE_URL=http://localhost:8000/api
 VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+VITE_ENABLE_WEB_SCRAPING=false   # see note below
 ```
+
+> **Web scraping is off by default.** When enabled, missing phone numbers are scraped from search results through public CORS proxies. It's slow, it sends search terms to third parties, and the numbers it finds can be wrong. In a healthcare app, a wrong phone number is worse than none.
 
 ### Backend (.env)
 ```env
 NHS_API_KEY=your_nhs_api_key
 GOOGLE_PLACES_API_KEY=your_google_api_key
-DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/nhs_locator
-REDIS_URL=redis://localhost:6379
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+CORS_ORIGINS=["http://localhost:5173"]
 ```
+
+UK postcodes are geocoded with [postcodes.io](https://postcodes.io) (no key needed); other addresses use Google Geocoding when `GOOGLE_MAPS_API_KEY` is set. `/health` reports which integrations are configured.
+
+> PostgreSQL and Redis appear in `docker-compose.yml` and `requirements.txt` but aren't wired into the API yet.
+
+## Testing
+
+```bash
+# Frontend
+cd frontend
+npm run lint && npm run typecheck && npm test
+
+# Backend (lightweight deps; ML models fall back gracefully)
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+CI runs all of the above on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Building for Production
 

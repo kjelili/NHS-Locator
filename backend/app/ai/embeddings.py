@@ -2,11 +2,16 @@
 Embedding Service using Sentence Transformers
 Generates semantic embeddings for search queries and facility data
 """
+import logging
+
 import numpy as np
 from typing import List, Optional, Union
 from functools import lru_cache
 from ..config import get_settings
 
+
+
+logger = logging.getLogger("nhs_locator.ai")
 
 class EmbeddingService:
     """Service for generating text embeddings using sentence transformers"""
@@ -23,11 +28,11 @@ class EmbeddingService:
         if self._model is None:
             try:
                 from sentence_transformers import SentenceTransformer
-                print(f"Loading embedding model: {self.model_name}")
+                logger.info("Loading embedding model: %s", self.model_name)
                 self._model = SentenceTransformer(self.model_name)
                 self._embedding_dim = self._model.get_sentence_embedding_dimension()
             except ImportError:
-                print("sentence-transformers not installed, using fallback embeddings")
+                logger.warning("sentence-transformers not installed, using fallback embeddings")
                 self._model = None
         return self._model
     

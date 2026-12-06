@@ -8,6 +8,7 @@
  * - postcodes.io - UK postcode lookup
  */
 
+import { isOpenAt } from '../utils/openingHours';
 import { Facility, FacilityDetails, FacilityType } from '../types/facility';
 import { SearchResponse, AutocompleteResponse, AutocompleteResult } from '../types/search';
 
@@ -376,6 +377,11 @@ function findMatchingNHSService(
 // ============================================
 
 // CORS proxy services (try multiple for reliability)
+// Off by default: scraping sends user search terms through third-party proxies,
+// adds tens of seconds to searches, and regex-extracted numbers can be wrong —
+// a wrong phone number is worse than none in a healthcare app.
+const WEB_SCRAPING_ENABLED = import.meta.env.VITE_ENABLE_WEB_SCRAPING === 'true';
+
 const CORS_PROXIES = [
   'https://corsproxy.io/?',
   'https://api.allorigins.win/raw?url=',
@@ -986,7 +992,7 @@ async function enrichFacilitiesWithNHSData(
   // Fetch NHS/Nominatim data for each facility type
   for (const type of facilityTypes) {
     // Try NHS Directory first, then NHS ODS as backup
-    let nhsServices = await searchNHSDirectory(latitude, longitude, type, 15);
+    const nhsServices = await searchNHSDirectory(latitude, longitude, type, 15);
     
     // If NHS Directory returned few results, try ODS
     if (nhsServices.length < 5) {
@@ -1376,35 +1382,7 @@ function extractServices(tags: Record<string, string>, facilityType: FacilityTyp
  * Parse opening hours from OSM format
  */
 function parseOpeningHours(openingHours?: string): boolean | undefined {
-  if (!openingHours) return undefined;
-  
-  try {
-    const now = new Date();
-    const day = now.getDay();
-    const hour = now.getHours();
-    const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-    const currentDay = dayNames[day];
-    
-    // Simple parsing - check if 24/7 or contains current day
-    if (openingHours.includes('24/7')) return true;
-    
-    // Check if current day is mentioned with hours
-    const parts = openingHours.split(';');
-    for (const part of parts) {
-      if (part.includes(currentDay) || part.includes('Mo-Fr') || part.includes('Mo-Su')) {
-        const timeMatch = part.match(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/);
-        if (timeMatch) {
-          const openHour = parseInt(timeMatch[1]);
-          const closeHour = parseInt(timeMatch[3]);
-          return hour >= openHour && hour < closeHour;
-        }
-      }
-    }
-  } catch {
-    return undefined;
-  }
-  
-  return undefined;
+  return isOpenAt(openingHours);
 }
 
 /**
@@ -1435,8 +1413,8 @@ function buildOverpassQuery(lat: number, lon: number, radiusMeters: number, _fac
     `way["amenity"="hospital"](around:${radiusMeters},${lat},${lon});` +
     `node["amenity"="clinic"](around:${radiusMeters},${lat},${lon});` +
     `way["amenity"="clinic"](around:${radiusMeters},${lat},${lon});` +
-    `node["emergency"](around:${radiusMeters},${lat},${lon});` +
-    `way["emergency"](around:${radiusMeters},${lat},${lon});` +
+    `node["emergency"~"^(yes|ambulance_station)$"](around:${radiusMeters},${lat},${lon});` +
+    `way["emergency"~"^(yes|ambulance_station)$"](around:${radiusMeters},${lat},${lon});` +
     // Support Services
     `node["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
     `way["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
@@ -1507,7 +1485,7 @@ function parseOverpassResponse(
     
     // Get the actual name from various OSM tags
     let name = tags.name || tags['name:en'] || tags.brand || tags.operator;
-    let hasRealName = !!name;
+    const hasRealName = !!name;
     
     // Build address parts first (needed for fallback naming)
     const street = tags['addr:street'];
@@ -1818,7 +1796,7 @@ class RealDataService {
 
       // Second pass: Try web scraping for remaining facilities without phones
       const stillNeedingPhone = facilities.filter(f => !f.phone);
-      if (stillNeedingPhone.length > 0 && stillNeedingPhone.length <= 10) {
+      if (WEB_SCRAPING_ENABLED && stillNeedingPhone.length > 0 && stillNeedingPhone.length <= 10) {
         // Only scrape if we have a reasonable number (to avoid too many requests)
         console.log(`🌐 Web scraping for ${stillNeedingPhone.length} facilities still missing phones...`);
         try {

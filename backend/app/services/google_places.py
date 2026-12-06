@@ -2,6 +2,8 @@
 Google Places API Integration Service
 Handles communication with Google Places API for additional facility data
 """
+import logging
+
 import httpx
 from typing import List, Optional, Dict, Any
 from ..config import get_settings
@@ -10,6 +12,9 @@ from ..models.facility import (
     OperatingHours, DayHours
 )
 
+
+
+logger = logging.getLogger("nhs_locator.google_places")
 
 class GooglePlacesService:
     """Service for interacting with Google Places API"""
@@ -30,6 +35,8 @@ class GooglePlacesService:
         """
         Search for healthcare facilities near a location using Google Places API
         """
+        if not self.api_key:
+            return []
         place_type = self._get_google_place_type(facility_type)
         
         params = {
@@ -51,22 +58,24 @@ class GooglePlacesService:
                 response = await client.get(
                     f"{self.base_url}/nearbysearch/json",
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 if data.get("status") != "OK":
-                    print(f"Google Places API error: {data.get('status')}")
+                    logger.warning(f"Google Places API error: {data.get('status')}")
                     return []
                 
                 return self._parse_places(data.get("results", []), latitude, longitude, facility_type)
             except httpx.HTTPError as e:
-                print(f"Google Places API error: {e}")
+                logger.warning(f"Google Places API error: {e}")
                 return []
     
     async def get_place_details(self, place_id: str) -> Optional[Dict[str, Any]]:
         """Get detailed information about a place"""
+        if not self.api_key:
+            return None
         params = {
             "place_id": place_id,
             "fields": "name,formatted_address,formatted_phone_number,website,opening_hours,reviews,photos,rating,user_ratings_total,geometry,types,wheelchair_accessible_entrance",
@@ -78,7 +87,7 @@ class GooglePlacesService:
                 response = await client.get(
                     f"{self.base_url}/details/json",
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -88,7 +97,7 @@ class GooglePlacesService:
                 
                 return data.get("result")
             except httpx.HTTPError as e:
-                print(f"Google Places details error: {e}")
+                logger.warning(f"Google Places details error: {e}")
                 return None
     
     async def enrich_facility(self, facility: FacilityDetails) -> FacilityDetails:
@@ -96,6 +105,8 @@ class GooglePlacesService:
         Enrich NHS facility data with Google Places information
         Uses the facility name and location to find the matching Google Place
         """
+        if not self.api_key:
+            return facility
         # Search for the facility by name near its location
         params = {
             "input": f"{facility.name} {facility.location.postcode}",
@@ -110,7 +121,7 @@ class GooglePlacesService:
                 response = await client.get(
                     f"{self.base_url}/findplacefromtext/json",
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
@@ -131,7 +142,7 @@ class GooglePlacesService:
                 # Enrich facility with Google data
                 return self._merge_google_data(facility, details)
             except httpx.HTTPError as e:
-                print(f"Error enriching facility: {e}")
+                logger.warning(f"Error enriching facility: {e}")
                 return facility
     
     async def autocomplete(
@@ -159,14 +170,14 @@ class GooglePlacesService:
                 response = await client.get(
                     f"{self.base_url}/autocomplete/json",
                     params=params,
-                    timeout=30.0
+                    timeout=self.settings.upstream_timeout
                 )
                 response.raise_for_status()
                 data = response.json()
                 
                 return data.get("predictions", [])
             except httpx.HTTPError as e:
-                print(f"Google autocomplete error: {e}")
+                logger.warning(f"Google autocomplete error: {e}")
                 return []
     
     def get_photo_url(self, photo_reference: str, max_width: int = 400) -> str:
@@ -266,7 +277,7 @@ class GooglePlacesService:
                 
                 facilities.append(facility)
             except Exception as e:
-                print(f"Error parsing Google place: {e}")
+                logger.warning(f"Error parsing Google place: {e}")
                 continue
         
         facilities.sort(key=lambda f: f.distance_km or float('inf'))
