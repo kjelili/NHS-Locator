@@ -306,6 +306,20 @@ export default function FacilityDetailsPage() {
           </div>
         </motion.div>
 
+        {/* Opening Hours: unknown */}
+        {!facility.operating_hours && (
+          <div className="p-4 bg-white mt-2">
+            <h2 className="font-semibold text-slate-800 mb-2 flex items-center gap-2">
+              <Clock className="w-5 h-5" />
+              Opening Hours
+            </h2>
+            <p className="text-sm text-slate-600">
+              Hours aren't listed for this service. Call before you travel
+              {facility.phone ? ` (${facility.phone})` : ''}.
+            </p>
+          </div>
+        )}
+
         {/* Opening Hours */}
         {facility.operating_hours && (
           <motion.div
@@ -322,12 +336,13 @@ export default function FacilityDetailsPage() {
             <div className="space-y-2">
               {(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const).map((day) => {
                 const hours = facility.operating_hours?.[day];
-                const isToday = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() === day;
+                const isToday = new Date().toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }).toLowerCase() === day;
                 
                 // Format hours display
                 const getHoursDisplay = () => {
                   if (!hours) return '-';
                   if (typeof hours === 'string') return hours;
+                  if (hours.display) return hours.display;
                   if (hours.is_closed) return 'Closed';
                   if (hours.is_24_hours) return 'Open 24 hours';
                   if (hours.open_time && hours.close_time) {

@@ -171,3 +171,53 @@ export function isOpenAt(openingHours: string | undefined, date: Date = new Date
   }
   return today.some(([s, e]) => minutes >= s && minutes < e);
 }
+
+const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+const hhmm = (minutes: number) => {
+  const m = minutes % (24 * 60);
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+
+export interface WeeklyDay {
+  day: string;
+  open_time?: string;
+  close_time?: string;
+  is_closed: boolean;
+  is_24_hours: boolean;
+  display: string;
+}
+
+/**
+ * Turn an OSM opening_hours string into a Monday–Sunday table.
+ * Returns null when the string is missing or uses syntax we can't read,
+ * so callers show "hours not listed" instead of guessing.
+ */
+export function weeklyHours(
+  openingHours: string | undefined
+): Partial<Record<(typeof DAY_KEYS)[number], WeeklyDay>> | null {
+  if (!openingHours) return null;
+  const rules = parseOpeningHoursRules(openingHours);
+  if (!rules) return null;
+  const week: Partial<Record<(typeof DAY_KEYS)[number], WeeklyDay>> = {};
+  DAY_KEYS.forEach((key, i) => {
+    const intervals = intervalsForDay(rules, i as DayIndex);
+    const base = { day: DAY_LABELS[i] };
+    if (!intervals || intervals.length === 0) {
+      week[key] = { ...base, is_closed: true, is_24_hours: false, display: 'Closed' };
+    } else if (intervals.length === 1 && intervals[0][0] === 0 && intervals[0][1] >= 1440) {
+      week[key] = { ...base, is_closed: false, is_24_hours: true, display: 'Open 24 hours' };
+    } else {
+      week[key] = {
+        ...base,
+        is_closed: false,
+        is_24_hours: false,
+        open_time: hhmm(intervals[0][0]),
+        close_time: hhmm(intervals[intervals.length - 1][1]),
+        display: intervals.map(([s, e]) => `${hhmm(s)}–${hhmm(e)}`).join(', '),
+      };
+    }
+  });
+  return week;
+}

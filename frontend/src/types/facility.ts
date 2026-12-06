@@ -42,6 +42,8 @@ export interface DayHours {
   close_time?: string;
   is_closed: boolean;
   is_24_hours: boolean;
+  /** Pre-formatted text for the day, e.g. split shifts "09:00–12:30, 14:00–17:30" */
+  display?: string;
 }
 
 export interface OperatingHours {
@@ -76,6 +78,8 @@ export interface Facility {
   key_services: string[];
   ods_code?: string;
   nhs_url?: string;
+  /** Raw OpenStreetMap opening_hours value, when the source has one */
+  opening_hours_raw?: string;
 }
 
 export interface FacilityDetails extends Facility {

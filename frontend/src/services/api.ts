@@ -8,7 +8,27 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
 import { Facility, FacilityDetails, FacilityListResponse } from '../types/facility';
 import { SearchQuery, SearchResponse, AutocompleteResponse } from '../types/search';
 import { realDataService } from './realData';
-import { mockDataService } from './mockData';
+import { mockDataService as demoDataService } from './mockData';
+
+// Generated demo facilities are for local development only. In production a
+// failed lookup must surface as an error: invented pharmacies with realistic
+// addresses would send people to places that don't exist.
+const DEMO_DATA_ENABLED = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_DATA === 'true';
+
+const liveDataUnavailable = (): never => {
+  throw new Error('Live data is unavailable right now. Please try again shortly.');
+};
+
+const mockDataService: typeof demoDataService = DEMO_DATA_ENABLED
+  ? demoDataService
+  : ({
+      searchFacilities: async () => liveDataUnavailable(),
+      quickSearch: async () => liveDataUnavailable(),
+      getFacilityDetails: async () => liveDataUnavailable(),
+      geocode: async () => liveDataUnavailable(),
+      getAutocomplete: async (query: string) => ({ suggestions: [], query }),
+      getLocationName: async () => 'Your location',
+    } as unknown as typeof demoDataService);
 
 // Backend API base URL. In dev, defaults to the Vite proxy (/api -> localhost:8000).
 // In production it's only used when VITE_API_BASE_URL is set; otherwise the app
