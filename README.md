@@ -1,260 +1,159 @@
 # NHS Locator
 
-A modern, AI-powered web application to find NHS healthcare facilities near you. Find pharmacies, GP surgeries, walk-in centres, hospitals, and more with intelligent search and real-time information.
+Find health services near a UK postcode: pharmacies, GP surgeries, dentists, hospitals, walk-in centres, urgent care, opticians and mental health services. Each result shows whether it is open now, its opening hours, phone number and directions.
 
-![NHS Locator](https://img.shields.io/badge/NHS-Locator-005EB8?style=for-the-badge)
-![React](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?style=for-the-badge&logo=typescript)
-![Tailwind](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css)
+**Live site:** [nhslocator.com](https://nhslocator.com)
+
+> NHS Locator is an independent service. It is not part of, run by or endorsed by the NHS. In an emergency call **999**; for urgent advice call **111** or use [111.nhs.uk](https://111.nhs.uk).
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?logo=typescript)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite)
+![Tailwind](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwind-css)
 
 ## Features
 
-### Core Functionality
-- 🔍 **Smart Search** - AI-powered natural language search with autocomplete
-- 📍 **Location-Based** - Find facilities nearest to you with accurate distance
-- 🗺️ **Interactive Map** - View facilities on a map with clustering (Google Maps integration)
-- 🎯 **Quick Actions** - One-tap search for pharmacies, GPs, walk-in centres, urgent care
-- ⭐ **Favorites** - Save preferred facilities for quick access
-- 🔧 **Advanced Filters** - Filter by facility type, services, opening hours, accessibility
+- **Postcode-first search.** Enter a postcode (or use your current location), pick one or more of 8 service types, then **Find Services Near Me**.
+- **Open now, in UK time.** Opening hours are read from the facility's listing; anything the app can't read is shown as unknown, never guessed.
+- **Phone numbers** from the NHS register and, when a Google key is set, Google Places. Results with no known number get a **Find number** button.
+- **List and map views** (the map needs a Google Maps key; without one, a simple list-style fallback is shown).
+- **Facility details** with real opening hours, directions, website and sharing/printing.
+- **Favourites, recent visits, notes and side-by-side compare**, stored in the browser.
+- **Symptom checker and health tips** that signpost to the right service. They are not medical advice.
+- **Emergency banner** with 999 and NHS 111 on every page.
+- **Installable** as a web app (service worker and manifest).
 
-### User Experience
-- 📱 **Fully Responsive** - Optimized for desktop, tablet, and mobile
-- ⚡ **Fast & Smooth** - Instant search with elegant animations
-- ♿ **Accessible** - WCAG compliant with keyboard navigation
-- 🌙 **Modern Design** - Clean, professional NHS-branded interface
-- 🔄 **Offline-Ready** - Works with mock data when backend is unavailable
+## Where the data comes from
 
-## Quick Start
+The live site needs no backend: the browser calls these services directly.
 
-### Prerequisites
-- Node.js 18+ and npm 9+
-- (Optional) Python 3.11+ for backend
+| Source | Used for | Key needed |
+| --- | --- | --- |
+| [OpenStreetMap](https://www.openstreetmap.org) via the Overpass API | Facilities, locations, opening hours, some phone numbers | No |
+| [postcodes.io](https://postcodes.io) | Postcode to location | No |
+| [Nominatim](https://nominatim.org) | Addresses for facilities missing one | No |
+| [NHS Organisation Data Service (ODS)](https://digital.nhs.uk/services/organisation-data-service) | Names and phone numbers for pharmacies and GPs | No |
+| [Google Places (New)](https://developers.google.com/maps/documentation/javascript/place) | Phone numbers still missing (dentists in particular), and the map | `VITE_GOOGLE_MAPS_API_KEY` |
 
-### Run Frontend Only (Standalone Mode)
+**Known limits**
+- OpenStreetMap is community-edited, so some listings are out of date or missing hours.
+- No free source gives phone numbers for dental practices; without a Google key most dentists show **Find number**.
+- The app does not yet know which dentists or GPs are accepting new NHS patients. That needs NHS England's Directory of Healthcare Services API (see [Backend](#backend-optional-not-used-by-the-live-site)).
 
-The app works completely standalone with mock data:
+## Quick start
 
-```bash
-# Navigate to frontend
-cd frontend
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### Run with Backend (Full Mode)
-
-For production data from NHS APIs:
+Requires **Node.js 22** and npm.
 
 ```bash
-# Terminal 1: Start backend
-cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-
-# Terminal 2: Start frontend
 cd frontend
 npm install
 npm run dev
 ```
 
-## Tech Stack
+Open [http://localhost:5173](http://localhost:5173).
 
-### Frontend
-| Technology | Purpose |
-|------------|---------|
-| React 18 | UI library |
-| TypeScript | Type safety |
-| Vite | Build tool |
-| Tailwind CSS | Styling |
-| Framer Motion | Animations |
-| Zustand | State management |
-| React Router | Routing |
-| Lucide React | Icons |
+## Configuration
 
-### Backend (Optional)
-| Technology | Purpose |
-|------------|---------|
-| Python 3.11 | Runtime |
-| FastAPI | API framework |
-| PostgreSQL + PostGIS | Database |
-| Redis | Caching |
-| Sentence Transformers | AI embeddings |
+Copy `frontend/.env.example` to `frontend/.env`. Every variable is optional.
 
-## Project Structure
-
-```
-nhs-locator/
-├── frontend/                 # React frontend application
-│   ├── src/
-│   │   ├── components/       # React components
-│   │   ├── hooks/            # Custom hooks
-│   │   ├── services/         # API & mock data
-│   │   ├── store/            # State management
-│   │   ├── styles/           # Global styles
-│   │   └── types/            # TypeScript types
-│   ├── BUILD.md              # Detailed build docs
-│   ├── package.json
-│   └── vite.config.ts
-├── backend/                  # FastAPI backend
-│   ├── app/
-│   │   ├── ai/               # AI/ML components
-│   │   ├── models/           # Data models
-│   │   ├── routers/          # API routes
-│   │   ├── services/         # Business logic
-│   │   └── main.py
-│   └── requirements.txt
-└── README.md
-```
-
-## Environment Variables
-
-Copy the examples and fill in what you have. **Every key is optional**: features that need a missing key are switched off; the app still starts.
-
-```bash
-cp frontend/.env.example frontend/.env
-cp backend/.env.example backend/.env
-```
-
-### Frontend (.env)
-```env
-VITE_API_BASE_URL=http://localhost:8000/api
-VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
-VITE_ENABLE_WEB_SCRAPING=false   # see note below
-```
-
-> **Web scraping is off by default.** When enabled, missing phone numbers are scraped from search results through public CORS proxies. It's slow, it sends search terms to third parties, and the numbers it finds can be wrong. In a healthcare app, a wrong phone number is worse than none.
-
-### Backend (.env)
-```env
-NHS_API_KEY=your_nhs_api_key
-GOOGLE_PLACES_API_KEY=your_google_api_key
-GOOGLE_MAPS_API_KEY=your_google_maps_api_key
-CORS_ORIGINS=["http://localhost:5173"]
-```
-
-UK postcodes are geocoded with [postcodes.io](https://postcodes.io) (no key needed); other addresses use Google Geocoding when `GOOGLE_MAPS_API_KEY` is set. `/health` reports which integrations are configured.
-
-> PostgreSQL and Redis appear in `docker-compose.yml` and `requirements.txt` but aren't wired into the API yet.
+| Variable | What it does |
+| --- | --- |
+| `VITE_GOOGLE_MAPS_API_KEY` | Turns on the Google map and the Google phone lookup. In Google Cloud, enable **Maps JavaScript API** and **Places API (New)**, restrict the key to your site (e.g. `nhslocator.com/*`, `www.nhslocator.com/*`), and set a daily quota cap. |
+| `VITE_API_BASE_URL` | Use a separately hosted FastAPI backend, e.g. `https://api.example.com/api`. Leave unset for the live site. |
+| `VITE_ENABLE_DEMO_DATA` | `true` shows generated demo facilities when live data fails. Always on in `npm run dev`; keep off in production, where invented facilities would mislead people. |
+| `VITE_ENABLE_WEB_SCRAPING` | `true` scrapes missing phone numbers through public CORS proxies. Not recommended: slow, sends search terms to third parties, and scraped numbers can be wrong. |
 
 ## Testing
 
 ```bash
-# Frontend
 cd frontend
-npm run lint && npm run typecheck && npm test
-
-# Backend (lightweight deps; ML models fall back gracefully)
-cd backend
-pip install -r requirements-dev.txt
-python -m pytest
+npm run lint
+npm run typecheck
+npm test
 ```
 
-CI runs all of the above on every push and pull request (`.github/workflows/ci.yml`).
+CI runs these, the production build and the backend tests on every push and pull request (`.github/workflows/ci.yml`).
 
-## Building for Production
+## Deployment (Vercel)
 
-### Frontend Build
-
-```bash
-cd frontend
-npm run build
-npm run preview  # Preview production build
-```
-
-The production build is output to `frontend/dist/`.
-
-### Deployment (Vercel)
-
-The repo root has a `vercel.json` that builds the frontend and serves it as a single-page app (deep links like `/favorites` work).
+`vercel.json` in the repo root sets the install, build and output commands, single-page-app routing, caching and security headers.
 
 1. In Vercel: **Add New → Project → Import** `kjelili/NHS-Locator`.
-2. Leave **Root Directory** as the repo root and **Framework Preset** as *Other*: `vercel.json` sets the install, build and output commands.
-3. Environment variables (all optional):
-   - `VITE_GOOGLE_MAPS_API_KEY`: enables the Google map view. Restrict the key to your Vercel domain in Google Cloud.
-   - `VITE_API_BASE_URL`: only if you host the FastAPI backend separately (e.g. `https://your-api.example.com/api`). Add your Vercel domain to the backend's `CORS_ORIGINS`.
-4. Deploy.
+2. **Root Directory:** leave empty (repo root) or set `frontend`; both work. Do not set it to `backend`.
+3. **Framework Preset:** Other, with the command overrides off.
+4. **Environment variables:** add `VITE_GOOGLE_MAPS_API_KEY` if you have one, then redeploy (Vite reads it at build time).
+5. **Domain:** under **Settings → Domains**, add `nhslocator.com` and `www.nhslocator.com`, then add the DNS records Vercel shows at your registrar.
 
-With no `VITE_API_BASE_URL`, the app calls public APIs directly from the browser (OpenStreetMap Overpass, postcodes.io, Nominatim, NHS ODS), so no backend is needed. `backend/` and `streamlit_app/` are excluded from the Vercel upload.
+`.vercelignore` keeps `backend/`, `streamlit_app/` and the Word documents out of the upload.
 
-CLI alternative, from the repo root: `npx vercel --prod`.
+## Project structure
 
-## Design System
+```
+NHS-Locator/
+├── frontend/               React app (deployed to Vercel)
+│   ├── src/
+│   │   ├── components/     UI by feature (Welcome, Home, Results, Map, FacilityDetails, ...)
+│   │   ├── hooks/          useSearch, useLocation, ...
+│   │   ├── services/       realData.ts (live data), googlePhones.ts, api.ts, mockData.ts (dev only)
+│   │   ├── store/          Zustand state
+│   │   ├── utils/          openingHours.ts, url.ts (with tests)
+│   │   └── types/
+│   ├── public/             manifest, service worker, robots.txt, sitemap.xml
+│   └── BUILD.md            Detailed frontend build notes
+├── backend/                Optional FastAPI API (not used by the live site)
+├── streamlit_app/          Earlier Streamlit prototype (not deployed)
+├── .github/workflows/      CI
+├── vercel.json             Vercel build and routing
+└── .vercelignore
+```
 
-### NHS Brand Colors
-- Primary: `#005EB8` (NHS Blue)
-- Dark: `#003087`
-- Bright: `#0072CE`
-- Light: `#41B6E6`
-- Green: `#007F3B`
-- Orange: `#ED8B00`
+## Tech stack
 
-### Typography
-- Font: DM Sans (Google Fonts)
-- Sizes: 12px - 48px scale
+React 18, TypeScript, Vite 5, Tailwind CSS 3.4, Zustand, React Router 6, Framer Motion, Lucide icons, Vitest.
 
-### Key UI Components
-- Cards with subtle shadows
-- Rounded corners (8-24px)
-- Smooth animations (200-300ms)
-- Touch-friendly targets (44px min)
+## Backend (optional, not used by the live site)
 
-## API Documentation
+`backend/` is a FastAPI service with AI-ranked search. The live site doesn't use it. Before relying on it:
+- It calls NHS Service Search API versions 1 and 2, which NHS England scheduled for retirement on 2 February 2026. It needs moving to the [Directory of Healthcare Services API v3](https://digital.nhs.uk/developer/api-catalogue/directory-of-healthcare-services).
+- PostgreSQL and Redis appear in `docker-compose.yml` and `requirements.txt` but aren't wired in.
 
-When backend is running:
-- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
-- ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+Run it locally (Python 3.11):
 
-### Key Endpoints
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/search` | POST | AI-powered facility search |
+```powershell
+cd backend
+python -m venv venv
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env       # macOS/Linux: cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+Then run the frontend with `VITE_API_BASE_URL=http://localhost:8000/api`. API docs: [localhost:8000/docs](http://localhost:8000/docs). `/health` reports which integrations are configured.
+
+| Endpoint | Method | Purpose |
+| --- | --- | --- |
+| `/api/search` | POST, GET | Search facilities |
 | `/api/search/autocomplete` | GET | Search suggestions |
-| `/api/search/quick/{type}` | GET | Quick search by type |
+| `/api/search/quick/{search_type}` | GET | Quick search by type |
 | `/api/facilities/nearby` | GET | Nearby facilities |
-| `/api/facilities/{id}` | GET | Facility details |
+| `/api/facilities/{facility_id}` | GET | Facility details |
+| `/api/location/geocode` | GET | Address or postcode to location |
+| `/api/location/validate-postcode` | GET | Check a UK postcode |
 
-## Screenshots
+Backend tests: `pip install -r requirements-dev.txt` then `python -m pytest`.
 
-### Landing Page
-Modern, catchy landing page with feature highlights and clear call-to-action.
+## Design
 
-### Search Interface
-Clean search bar with autocomplete and quick action buttons.
+- Colours: `#005EB8` blue, `#003087` dark blue, `#0072CE` bright blue, `#00A499` aqua, `#007F3B` green (see `frontend/tailwind.config.js`).
+- Font: DM Sans.
+- Touch targets at least 44 px.
 
-### Results View
-List and map view toggle with sorting and filtering options.
+## Attribution
 
-### Facility Details
-Comprehensive facility information with directions and contact options.
+- Map and facility data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database Licence.
+- Postcode data from [postcodes.io](https://postcodes.io/about), which uses Ordnance Survey, Royal Mail and ONS data under their licences.
+- NHS organisation data from the NHS Organisation Data Service, under the Open Government Licence.
 
-## Contributing
+## Licence
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- NHS Digital for healthcare facility APIs
-- Google for Maps and Places APIs
-- The open-source community for amazing tools
-
----
-
-Built with ❤️ for the NHS
-
-For detailed frontend build instructions, see [frontend/BUILD.md](frontend/BUILD.md)
+No licence file has been added yet, so all rights are reserved by default. Add a `LICENSE` file (for example MIT) before accepting outside contributions.

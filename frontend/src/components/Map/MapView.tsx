@@ -1,3 +1,4 @@
+import { loadGoogleMaps } from '../../services/googlePhones';
 import { useState, useMemo } from 'react';
 import { Loader2, MapPin, Navigation, AlertCircle, ExternalLink } from 'lucide-react';
 import { Facility, FACILITY_TYPES } from '../../types/facility';
@@ -139,7 +140,8 @@ function GoogleMapWrapper({
 
   // Lazy load Google Maps components
   useMemo(() => {
-    import('@react-google-maps/api').then(({ GoogleMap: GM, Marker: M, InfoWindow: IW }) => {
+    // Load the Maps JavaScript API itself first: the React components only wrap it
+    Promise.all([import('@react-google-maps/api'), loadGoogleMaps()]).then(([{ GoogleMap: GM, Marker: M, InfoWindow: IW }]) => {
       setGoogleMap(() => GM);
       setMarker(() => M);
       setInfoWindow(() => IW);

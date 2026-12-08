@@ -33,7 +33,7 @@ NHS Locator is a modern, responsive web application built with:
 
 ### Key Features
 
-- **Standalone Operation**: Works without backend using mock data
+- **Standalone Operation**: Works without a backend, using live public data (OpenStreetMap, postcodes.io, NHS ODS)
 - **Progressive Enhancement**: Full functionality even without Google Maps API
 - **Responsive Design**: Mobile-first approach, works on all devices
 - **Accessibility**: WCAG compliant with proper focus management
@@ -45,14 +45,14 @@ NHS Locator is a modern, responsive web application built with:
 
 Before you begin, ensure you have:
 
-- **Node.js** 18.0.0 or higher
+- **Node.js** 22
 - **npm** 9.0.0 or higher (or yarn/pnpm)
 - A modern web browser (Chrome, Firefox, Safari, Edge)
 
 ### Optional Requirements
 
-- **Google Maps API Key** - For interactive map features
-- **Backend API** - For production data (app works standalone with mock data)
+- **Google Maps API Key** - For the interactive map and the Google phone-number lookup (enable Maps JavaScript API and Places API (New))
+- **Backend API** - Optional; the live site doesn't use it
 
 ---
 
@@ -80,7 +80,7 @@ frontend/
 │   │   └── useSearch.ts
 │   ├── services/             # API and data services
 │   │   ├── api.ts            # API client with fallback
-│   │   └── mockData.ts       # Mock data for standalone mode
+│   │   └── mockData.ts       # Demo data, development only
 │   ├── store/                # Zustand state management
 │   │   └── appStore.ts
 │   ├── styles/               # Global styles
@@ -130,7 +130,7 @@ VITE_API_BASE_URL=http://localhost:8000/api
 VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 ```
 
-**Note**: The app works fully without these environment variables using mock data.
+**Note**: The app works fully without these environment variables, using live public data. Generated demo data is only used in `npm run dev` (or with `VITE_ENABLE_DEMO_DATA=true`).
 
 ---
 
@@ -212,11 +212,7 @@ dist/
 
 The `dist/` folder can be deployed to any static hosting service.
 
-**Vercel:**
-```bash
-npm i -g vercel
-vercel
-```
+**Vercel:** the live site deploys from the repo root using `vercel.json`. See "Deployment (Vercel)" in the main [README](../README.md).
 
 **Netlify:**
 ```bash
@@ -416,7 +412,7 @@ npm run build 2>&1 | tee build.log
 **5. API not connecting**
 - Check if backend is running on `localhost:8000`
 - Verify `VITE_API_BASE_URL` is correct
-- The app will use mock data if backend is unavailable
+- Without `VITE_API_BASE_URL` the app doesn't use a backend at all; it calls public data sources from the browser
 
 ### Performance Tips
 
