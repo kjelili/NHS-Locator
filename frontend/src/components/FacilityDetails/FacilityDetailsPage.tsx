@@ -1,3 +1,4 @@
+import { phoneSearchUrl } from '../../services/googlePhones';
 import { safeExternalUrl } from '../../utils/url';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -106,6 +107,8 @@ export default function FacilityDetailsPage() {
   const handleCall = () => {
     if (facility.phone) {
       window.location.href = `tel:${facility.phone}`;
+    } else {
+      window.open(phoneSearchUrl(facility), '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -242,14 +245,13 @@ export default function FacilityDetailsPage() {
             
             <button
               onClick={handleCall}
-              disabled={!facility.phone}
-              className={`flex items-center justify-center gap-2 font-medium py-3 rounded-xl transition-colors
+                            className={`flex items-center justify-center gap-2 font-medium py-3 rounded-xl transition-colors
                        ${facility.phone 
                          ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' 
-                         : 'bg-slate-50 text-slate-400 cursor-not-allowed'}`}
+                         : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
             >
               <Phone className="w-5 h-5" />
-              {facility.phone ? 'Call' : 'No Phone Listed'}
+              {facility.phone ? 'Call' : 'Find number'}
             </button>
           </div>
         </motion.div>
