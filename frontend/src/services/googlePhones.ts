@@ -23,26 +23,46 @@ const STOP_WORDS = new Set([
 
 type CacheEntry = { phone: string | null; at: number };
 
+let mapsScriptPromise: Promise<void> | null = null;
 let placesLibPromise: Promise<google.maps.PlacesLibrary> | null = null;
 
 export const googlePhoneLookupEnabled = Boolean(API_KEY);
 
-function loadPlacesLibrary(): Promise<google.maps.PlacesLibrary> {
-  if (placesLibPromise) return placesLibPromise;
-  placesLibPromise = new Promise<void>((resolve, reject) => {
+/**
+ * Load the Google Maps JavaScript API once (shared by the map view and the
+ * phone lookup) and make the core map and marker classes available.
+ */
+export function loadGoogleMaps(): Promise<void> {
+  if (!API_KEY) return Promise.reject(new Error('VITE_GOOGLE_MAPS_API_KEY is not set'));
+  if (mapsScriptPromise) return mapsScriptPromise;
+  mapsScriptPromise = new Promise<void>((resolve, reject) => {
     if (typeof window.google?.maps?.importLibrary === 'function') return resolve();
     const callbackName = '__nhslGoogleReady';
     (window as unknown as Record<string, () => void>)[callbackName] = () => resolve();
     const script = document.createElement('script');
     script.src =
-      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(API_KEY!)}` +
+      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(API_KEY)}` +
       `&v=weekly&loading=async&callback=${callbackName}`;
     script.async = true;
     script.onerror = () => reject(new Error('Google Maps failed to load'));
     document.head.appendChild(script);
-  }).then(() => google.maps.importLibrary('places') as Promise<google.maps.PlacesLibrary>);
+  })
+    // With loading=async, google.maps.Map / Marker exist only after these imports
+    .then(() => Promise.all([google.maps.importLibrary('maps'), google.maps.importLibrary('marker')]))
+    .then(() => undefined);
+  mapsScriptPromise.catch(() => {
+    mapsScriptPromise = null; // allow a retry later
+  });
+  return mapsScriptPromise;
+}
+
+function loadPlacesLibrary(): Promise<google.maps.PlacesLibrary> {
+  if (placesLibPromise) return placesLibPromise;
+  placesLibPromise = loadGoogleMaps().then(
+    () => google.maps.importLibrary('places') as Promise<google.maps.PlacesLibrary>
+  );
   placesLibPromise.catch(() => {
-    placesLibPromise = null; // allow a retry on the next search
+    placesLibPromise = null;
   });
   return placesLibPromise;
 }
