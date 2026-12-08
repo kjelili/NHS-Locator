@@ -9,6 +9,7 @@
  */
 
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
+import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
 import { Facility, FacilityDetails, FacilityType } from '../types/facility';
 import { SearchResponse, AutocompleteResponse, AutocompleteResult } from '../types/search';
 
@@ -402,9 +403,9 @@ async function searchNHSODS(
     const roleCodeMap: Record<string, string[]> = {
       'gp_surgery': ['RO76', 'RO177'], // GP practices
       'pharmacy': ['RO182', 'RO181'], // Pharmacies
-      'dental': ['RO107'], // Dental practices
+      'dental': ['RO110'], // General dental practice (ODS has no phone numbers for these)
       'hospital': ['RO197', 'RO198'], // Hospitals
-      'optician': ['RO108'], // Opticians
+      'optician': ['RO167'], // Optical site
     };
     
     const roleCodes = roleCodeMap[orgType] || roleCodeMap['gp_surgery'];
@@ -1605,6 +1606,70 @@ class RealDataService {
   /**
    * Search for facilities using OpenStreetMap Overpass API
    */
+  /**
+   * Fill in phone numbers for the top 20 results: known numbers first, then the
+   * NHS register (ODS), then Google Places. Used for fresh AND cached results.
+   */
+  private async enrichPhones(facilities: Facility[], latitude: number, longitude: number): Promise<Facility[]> {
+    // Numbers already found in this session (cache hits return pre-enrichment copies)
+    facilities = facilities.map(f => {
+      if (f.phone) return f;
+      const known = facilityCache.get(f.id)?.phone || phoneCache.get(f.id);
+      return known ? { ...f, phone: known } : f;
+    });
+
+    // Enrich facilities with NHS API data (phone numbers, etc.)
+    // Only enrich facilities that don't already have phone numbers
+    const facilitiesNeedingEnrichment = facilities.filter(f => !f.phone);
+    if (facilitiesNeedingEnrichment.length > 0) {
+      console.log(`📞 Enriching ${facilitiesNeedingEnrichment.length} facilities with NHS/Nominatim data...`);
+      try {
+        const enrichedFacilities = await enrichFacilitiesWithNHSData(
+          facilities.slice(0, 20), // Only enrich top 20 to save API calls
+          latitude,
+          longitude
+        );
+        facilities = [...enrichedFacilities, ...facilities.slice(20)];
+      
+        // Log enrichment results
+        const withPhone = facilities.filter(f => f.phone).length;
+        console.log(`✅ NHS/Nominatim enrichment: ${withPhone}/${facilities.length} facilities have phone numbers`);
+      } catch (enrichError) {
+        console.warn('⚠️ NHS enrichment failed, continuing with OSM data:', enrichError);
+      }
+    }
+
+    // Second pass: Try web scraping for remaining facilities without phones
+    const stillNeedingPhone = facilities.filter(f => !f.phone);
+    if (WEB_SCRAPING_ENABLED && stillNeedingPhone.length > 0 && stillNeedingPhone.length <= 10) {
+      // Only scrape if we have a reasonable number (to avoid too many requests)
+      console.log(`🌐 Web scraping for ${stillNeedingPhone.length} facilities still missing phones...`);
+      try {
+        facilities = await enrichFacilitiesWithScrapedData(facilities);
+      
+        const withPhone = facilities.filter(f => f.phone).length;
+        console.log(`✅ After scraping: ${withPhone}/${facilities.length} facilities have phone numbers`);
+      } catch (scrapeError) {
+        console.warn('⚠️ Web scraping failed:', scrapeError);
+      }
+    }
+
+    // Third pass: Google Places for whatever is still missing (needs VITE_GOOGLE_MAPS_API_KEY).
+    // Covers dentists in particular, which no free NHS feed gives numbers for.
+    if (googlePhoneLookupEnabled) {
+      try {
+        const top = await fillPhonesFromGoogle(facilities.slice(0, 20));
+        facilities = [...top, ...facilities.slice(20)];
+        for (const f of top) if (f.phone) facilityCache.set(f.id, f);
+        console.log(`✅ After Google: ${top.filter(f => f.phone).length}/${top.length} have phone numbers`);
+      } catch (googleError) {
+        console.warn('⚠️ Google phone lookup failed:', googleError);
+      }
+    }
+    for (const f of facilities.slice(0, 20)) if (f.phone) facilityCache.set(f.id, f);
+    return facilities;
+  }
+
   async searchFacilities(
     latitude: number,
     longitude: number,
@@ -1652,6 +1717,8 @@ class RealDataService {
         });
       }
       
+      facilities = await this.enrichPhones(facilities, latitude, longitude);
+
       return {
         facilities: facilities.slice(0, 20),
         total: facilities.length,
@@ -1774,41 +1841,7 @@ class RealDataService {
         });
       }
 
-      // Enrich facilities with NHS API data (phone numbers, etc.)
-      // Only enrich facilities that don't already have phone numbers
-      const facilitiesNeedingEnrichment = facilities.filter(f => !f.phone);
-      if (facilitiesNeedingEnrichment.length > 0) {
-        console.log(`📞 Enriching ${facilitiesNeedingEnrichment.length} facilities with NHS/Nominatim data...`);
-        try {
-          const enrichedFacilities = await enrichFacilitiesWithNHSData(
-            facilities.slice(0, 20), // Only enrich top 20 to save API calls
-            latitude,
-            longitude
-          );
-          facilities = enrichedFacilities;
-          
-          // Log enrichment results
-          const withPhone = facilities.filter(f => f.phone).length;
-          console.log(`✅ NHS/Nominatim enrichment: ${withPhone}/${facilities.length} facilities have phone numbers`);
-        } catch (enrichError) {
-          console.warn('⚠️ NHS enrichment failed, continuing with OSM data:', enrichError);
-        }
-      }
-
-      // Second pass: Try web scraping for remaining facilities without phones
-      const stillNeedingPhone = facilities.filter(f => !f.phone);
-      if (WEB_SCRAPING_ENABLED && stillNeedingPhone.length > 0 && stillNeedingPhone.length <= 10) {
-        // Only scrape if we have a reasonable number (to avoid too many requests)
-        console.log(`🌐 Web scraping for ${stillNeedingPhone.length} facilities still missing phones...`);
-        try {
-          facilities = await enrichFacilitiesWithScrapedData(facilities);
-          
-          const withPhone = facilities.filter(f => f.phone).length;
-          console.log(`✅ After scraping: ${withPhone}/${facilities.length} facilities have phone numbers`);
-        } catch (scrapeError) {
-          console.warn('⚠️ Web scraping failed:', scrapeError);
-        }
-      }
+      facilities = await this.enrichPhones(facilities, latitude, longitude);
 
       return {
         facilities: facilities.slice(0, 20),

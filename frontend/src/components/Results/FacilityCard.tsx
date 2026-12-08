@@ -1,3 +1,4 @@
+import { phoneSearchUrl } from '../../services/googlePhones';
 import { Link } from 'react-router-dom';
 import { 
   MapPin, Phone, Star, Heart, Navigation,
@@ -46,6 +47,8 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
     e.stopPropagation();
     if (facility.phone) {
       window.location.href = `tel:${facility.phone}`;
+    } else {
+      window.open(phoneSearchUrl(facility), '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -243,15 +246,14 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
           
           <button
             onClick={handleCallClick}
-            disabled={!facility.phone}
-            className={`flex-1 flex items-center justify-center gap-2 
+                        className={`flex-1 flex items-center justify-center gap-2 
                      font-medium py-2.5 rounded-xl transition-colors text-sm touch-target
                      ${facility.phone 
                        ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' 
-                       : 'bg-slate-50 text-slate-400 cursor-not-allowed'}`}
+                       : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
           >
             <Phone className="w-4 h-4" />
-            <span>{facility.phone ? 'Call' : 'No Phone'}</span>
+            <span>{facility.phone ? 'Call' : 'Find number'}</span>
           </button>
           
           <div className="flex items-center justify-center w-10 text-slate-400">
