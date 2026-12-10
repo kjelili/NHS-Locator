@@ -154,7 +154,7 @@ Backend tests: `pip install -r requirements-dev.txt` then `python -m pytest`.
 ## Design
 
 - Brand colours (teal-greens): `#0E7C6B` primary, `#0B4F46` dark, `#12A189` bright, `#5CCFB4` light, `#EFFAF7` mint background (see `frontend/tailwind.config.js`).
-- Logo: `frontend/src/components/common/Logo.tsx` and `frontend/public/logo.svg`.
+- Logo: monogram pin (a lowercase "m" inside a map pin) on a teal tile. Source: `frontend/src/components/common/Logo.tsx` and `frontend/public/logo.svg`; PNG app icons in `frontend/public/` (regenerate them if the SVG changes).
 - Font: DM Sans.
 - Touch targets at least 44 px.
 

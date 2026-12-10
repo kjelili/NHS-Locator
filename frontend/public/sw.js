@@ -138,8 +138,8 @@ self.addEventListener('push', (event) => {
   
   const options = {
     body: data.body || 'New notification from MyCareLocator',
-    icon: '/logo.svg',
-    badge: '/logo.svg',
+    icon: '/icon-192.png',
+    badge: '/favicon-32.png',
     vibrate: [100, 50, 100],
     data: {
       url: data.url || '/',
