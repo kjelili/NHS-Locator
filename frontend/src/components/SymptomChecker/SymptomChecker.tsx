@@ -68,7 +68,7 @@ const symptomCategories = [
     id: 'routine',
     label: 'Non-Urgent Symptoms',
     description: 'Can wait for GP appointment',
-    color: 'bg-nhs-blue',
+    color: 'bg-brand',
     symptoms: [
       { id: 'cold', label: 'Cold, cough, or flu symptoms', icon: Thermometer, urgency: 'routine' as const,
         recommendation: { service: 'Pharmacy', searchTerm: 'pharmacy', message: 'Pharmacists can advise on cold remedies. Rest and fluids help most colds.', action: 'Find Pharmacy' }},
@@ -138,12 +138,12 @@ export default function SymptomChecker({ isOpen, onClose, onServiceSelect }: Sym
               {/* Header */}
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-nhs-blue/10 rounded-full flex items-center justify-center">
-                    <Stethoscope className="w-5 h-5 text-nhs-blue" />
+                  <div className="w-10 h-10 bg-brand/10 rounded-full flex items-center justify-center">
+                    <Stethoscope className="w-5 h-5 text-brand" />
                   </div>
                   <div>
                     <h2 className="font-semibold text-slate-800">Symptom Checker</h2>
-                    <p className="text-xs text-slate-500">Find the right NHS service</p>
+                    <p className="text-xs text-slate-500">Find the right care service</p>
                   </div>
                 </div>
                 <button
@@ -238,14 +238,14 @@ export default function SymptomChecker({ isOpen, onClose, onServiceSelect }: Sym
                       <div className="text-center mb-6">
                         <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 ${
                           selectedSymptom.urgency === 'emergency' ? 'bg-red-100' :
-                          selectedSymptom.urgency === 'urgent' ? 'bg-orange-100' : 'bg-nhs-blue/10'
+                          selectedSymptom.urgency === 'urgent' ? 'bg-orange-100' : 'bg-brand/10'
                         }`}>
                           {selectedSymptom.urgency === 'emergency' ? (
                             <AlertTriangle className="w-8 h-8 text-red-500" />
                           ) : selectedSymptom.urgency === 'urgent' ? (
                             <Clock className="w-8 h-8 text-orange-500" />
                           ) : (
-                            <Check className="w-8 h-8 text-nhs-blue" />
+                            <Check className="w-8 h-8 text-brand" />
                           )}
                         </div>
                         <h3 className="font-semibold text-lg text-slate-800 mb-2">
@@ -260,12 +260,12 @@ export default function SymptomChecker({ isOpen, onClose, onServiceSelect }: Sym
                       <div className={`rounded-xl p-4 mb-4 ${
                         selectedSymptom.urgency === 'emergency' ? 'bg-red-50 border border-red-200' :
                         selectedSymptom.urgency === 'urgent' ? 'bg-orange-50 border border-orange-200' :
-                        'bg-nhs-blue/5 border border-nhs-blue/20'
+                        'bg-brand/5 border border-brand/20'
                       }`}>
                         <div className="flex items-center gap-3 mb-3">
                           <MapPin className={`w-5 h-5 ${
                             selectedSymptom.urgency === 'emergency' ? 'text-red-500' :
-                            selectedSymptom.urgency === 'urgent' ? 'text-orange-500' : 'text-nhs-blue'
+                            selectedSymptom.urgency === 'urgent' ? 'text-orange-500' : 'text-brand'
                           }`} />
                           <span className="font-medium text-slate-800">
                             Recommended: {selectedSymptom.recommendation.service}
@@ -282,7 +282,7 @@ export default function SymptomChecker({ isOpen, onClose, onServiceSelect }: Sym
                               ? 'bg-red-500 hover:bg-red-600' 
                               : selectedSymptom.urgency === 'urgent'
                               ? 'bg-orange-500 hover:bg-orange-600'
-                              : 'bg-nhs-blue hover:bg-nhs-dark-blue'
+                              : 'bg-brand hover:bg-brand-dark'
                           }`}
                         >
                           {selectedSymptom.recommendation.service === '999' && (

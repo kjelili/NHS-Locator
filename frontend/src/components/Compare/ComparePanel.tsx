@@ -44,8 +44,8 @@ export default function ComparePanel({ facilities }: ComparePanelProps) {
         className="w-full px-6 py-4 flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-nhs-blue/10 rounded-full flex items-center justify-center">
-            <Scale className="w-5 h-5 text-nhs-blue" />
+          <div className="w-10 h-10 bg-brand/10 rounded-full flex items-center justify-center">
+            <Scale className="w-5 h-5 text-brand" />
           </div>
           <div className="text-left">
             <h3 className="font-semibold text-slate-800">
@@ -132,7 +132,7 @@ export default function ComparePanel({ facilities }: ComparePanelProps) {
                           {facility.phone ? (
                             <button 
                               onClick={() => handleCall(facility.phone)}
-                              className="text-nhs-blue hover:underline"
+                              className="text-brand hover:underline"
                             >
                               {facility.phone}
                             </button>
@@ -167,7 +167,7 @@ export default function ComparePanel({ facilities }: ComparePanelProps) {
                       <div className="mt-4 flex gap-2">
                         <button
                           onClick={() => handleGetDirections(facility)}
-                          className="flex-1 bg-nhs-blue text-white text-xs font-medium py-2 rounded-lg hover:bg-nhs-dark-blue transition-colors flex items-center justify-center gap-1"
+                          className="flex-1 bg-brand text-white text-xs font-medium py-2 rounded-lg hover:bg-brand-dark transition-colors flex items-center justify-center gap-1"
                         >
                           <Navigation className="w-3.5 h-3.5" />
                           Directions

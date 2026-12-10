@@ -1,10 +1,10 @@
-# NHS Locator
+# CareLocator UK
 
 Find health services near a UK postcode: pharmacies, GP surgeries, dentists, hospitals, walk-in centres, urgent care, opticians and mental health services. Each result shows whether it is open now, its opening hours, phone number and directions.
 
-**Live site:** [nhslocator.com](https://nhslocator.com)
+**Live site:** [mycarelocator.com](https://mycarelocator.com)
 
-> NHS Locator is an independent service. It is not part of, run by or endorsed by the NHS. In an emergency call **999**; for urgent advice call **111** or use [111.nhs.uk](https://111.nhs.uk).
+> CareLocator UK is an independent service. It is not part of, run by or endorsed by the NHS; it helps people find NHS and other care services near them. In an emergency call **999**; for urgent advice call **111** or use [111.nhs.uk](https://111.nhs.uk).
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?logo=typescript)
@@ -58,7 +58,7 @@ Copy `frontend/.env.example` to `frontend/.env`. Every variable is optional.
 
 | Variable | What it does |
 | --- | --- |
-| `VITE_GOOGLE_MAPS_API_KEY` | Turns on the Google map and the Google phone lookup. In Google Cloud, enable **Maps JavaScript API** and **Places API (New)**, restrict the key to your site (e.g. `nhslocator.com/*`, `www.nhslocator.com/*`), and set a daily quota cap. |
+| `VITE_GOOGLE_MAPS_API_KEY` | Turns on the Google map and the Google phone lookup. In Google Cloud, enable **Maps JavaScript API** and **Places API (New)**, restrict the key to your site (`mycarelocator.com/*`, `www.mycarelocator.com/*`), and set a daily quota cap. |
 | `VITE_API_BASE_URL` | Use a separately hosted FastAPI backend, e.g. `https://api.example.com/api`. Leave unset for the live site. |
 | `VITE_ENABLE_DEMO_DATA` | `true` shows generated demo facilities when live data fails. Always on in `npm run dev`; keep off in production, where invented facilities would mislead people. |
 | `VITE_ENABLE_WEB_SCRAPING` | `true` scrapes missing phone numbers through public CORS proxies. Not recommended: slow, sends search terms to third parties, and scraped numbers can be wrong. |
@@ -82,14 +82,14 @@ CI runs these, the production build and the backend tests on every push and pull
 2. **Root Directory:** leave empty (repo root) or set `frontend`; both work. Do not set it to `backend`.
 3. **Framework Preset:** Other, with the command overrides off.
 4. **Environment variables:** add `VITE_GOOGLE_MAPS_API_KEY` if you have one, then redeploy (Vite reads it at build time).
-5. **Domain:** under **Settings → Domains**, add `nhslocator.com` and `www.nhslocator.com`, then add the DNS records Vercel shows at your registrar.
+5. **Domain:** under **Settings → Domains**, add `mycarelocator.com` and `www.mycarelocator.com`, then add the DNS records Vercel shows at your registrar.
 
 `.vercelignore` keeps `backend/`, `streamlit_app/` and the Word documents out of the upload.
 
 ## Project structure
 
 ```
-NHS-Locator/
+NHS-Locator/   (repository name unchanged)
 ├── frontend/               React app (deployed to Vercel)
 │   ├── src/
 │   │   ├── components/     UI by feature (Welcome, Home, Results, Map, FacilityDetails, ...)
@@ -98,7 +98,7 @@ NHS-Locator/
 │   │   ├── store/          Zustand state
 │   │   ├── utils/          openingHours.ts, url.ts (with tests)
 │   │   └── types/
-│   ├── public/             manifest, service worker, robots.txt, sitemap.xml
+│   ├── public/             logo, manifest, service worker, robots.txt, sitemap.xml
 │   └── BUILD.md            Detailed frontend build notes
 ├── backend/                Optional FastAPI API (not used by the live site)
 ├── streamlit_app/          Earlier Streamlit prototype (not deployed)
@@ -144,7 +144,8 @@ Backend tests: `pip install -r requirements-dev.txt` then `python -m pytest`.
 
 ## Design
 
-- Colours: `#005EB8` blue, `#003087` dark blue, `#0072CE` bright blue, `#00A499` aqua, `#007F3B` green (see `frontend/tailwind.config.js`).
+- Brand colours (teal-greens): `#0E7C6B` primary, `#0B4F46` dark, `#12A189` bright, `#5CCFB4` light, `#EFFAF7` mint background (see `frontend/tailwind.config.js`).
+- Logo: `frontend/src/components/common/Logo.tsx` and `frontend/public/logo.svg`.
 - Font: DM Sans.
 - Touch targets at least 44 px.
 

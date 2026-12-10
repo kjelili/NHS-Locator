@@ -1,15 +1,15 @@
 {
-  "name": "NHS Locator",
-  "short_name": "NHS Locator",
-  "description": "Find NHS healthcare services near you - GPs, Pharmacies, Hospitals, Dentists and more",
+  "name": "CareLocator UK",
+  "short_name": "CareLocator",
+  "description": "Find pharmacies, GPs, dentists, hospitals and other care services near any UK postcode",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#005EB8",
+  "background_color": "#EFFAF7",
+  "theme_color": "#0E7C6B",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/nhs-logo.svg",
+      "src": "/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

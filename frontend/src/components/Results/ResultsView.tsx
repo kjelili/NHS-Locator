@@ -99,7 +99,7 @@ export default function ResultsView({
                           }}
                           className={`w-full text-left px-4 py-2.5 text-sm transition-colors
                                     ${sortBy === option.value 
-                                      ? 'bg-nhs-blue/5 text-nhs-blue font-medium' 
+                                      ? 'bg-brand/5 text-brand font-medium' 
                                       : 'text-slate-700 hover:bg-slate-50'}`}
                         >
                           {option.label}
@@ -127,7 +127,7 @@ export default function ResultsView({
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-md transition-all ${
                   viewMode === 'list' 
-                    ? 'bg-white shadow-sm text-nhs-blue' 
+                    ? 'bg-white shadow-sm text-brand' 
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
                 aria-label="List view"
@@ -138,7 +138,7 @@ export default function ResultsView({
                 onClick={() => setViewMode('map')}
                 className={`p-2 rounded-md transition-all ${
                   viewMode === 'map' 
-                    ? 'bg-white shadow-sm text-nhs-blue' 
+                    ? 'bg-white shadow-sm text-brand' 
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
                 aria-label="Map view"

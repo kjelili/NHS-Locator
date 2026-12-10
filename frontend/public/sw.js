@@ -137,9 +137,9 @@ self.addEventListener('push', (event) => {
   const data = event.data.json();
   
   const options = {
-    body: data.body || 'New notification from NHS Locator',
-    icon: '/nhs-logo.svg',
-    badge: '/nhs-logo.svg',
+    body: data.body || 'New notification from CareLocator UK',
+    icon: '/logo.svg',
+    badge: '/logo.svg',
     vibrate: [100, 50, 100],
     data: {
       url: data.url || '/',
@@ -151,7 +151,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'NHS Locator', options)
+    self.registration.showNotification(data.title || 'CareLocator UK', options)
   );
 });
 

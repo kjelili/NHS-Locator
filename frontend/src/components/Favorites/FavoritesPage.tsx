@@ -45,7 +45,7 @@ export default function FavoritesPage() {
               </p>
               <button
                 onClick={exportFavorites}
-                className="flex items-center gap-2 text-sm text-nhs-blue hover:underline"
+                className="flex items-center gap-2 text-sm text-brand hover:underline"
               >
                 <Download className="w-4 h-4" />
                 Export
@@ -65,7 +65,7 @@ export default function FavoritesPage() {
                 const typeInfo = FACILITY_TYPES[favorite.facilityType as FacilityType] || {
                   icon: '🏥',
                   label: 'Healthcare',
-                  color: '#005EB8',
+                  color: '#0E7C6B',
                 };
 
                 return (
@@ -89,7 +89,7 @@ export default function FavoritesPage() {
                         to={`/facility/${favorite.facilityId}`}
                         className="flex-1 min-w-0"
                       >
-                        <h3 className="font-semibold text-slate-800 truncate hover:text-nhs-blue">
+                        <h3 className="font-semibold text-slate-800 truncate hover:text-brand">
                           {favorite.facilityName}
                         </h3>
                         <p className="text-sm text-slate-500">{typeInfo.label}</p>

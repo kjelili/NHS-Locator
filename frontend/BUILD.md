@@ -1,6 +1,6 @@
-# NHS Locator - Frontend Build Documentation
+# CareLocator UK - Frontend Build Documentation
 
-This document provides a comprehensive guide to building, running, and deploying the NHS Locator frontend application.
+This document provides a comprehensive guide to building, running, and deploying the CareLocator UK frontend application.
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@ This document provides a comprehensive guide to building, running, and deploying
 
 ## Overview
 
-NHS Locator is a modern, responsive web application built with:
+CareLocator UK is a modern, responsive web application built with:
 
 - **React 18** - UI library
 - **TypeScript** - Type safety
@@ -61,7 +61,7 @@ Before you begin, ensure you have:
 ```
 frontend/
 ├── public/
-│   └── nhs-logo.svg          # App icon
+│   └── logo.svg              # App icon
 ├── src/
 │   ├── components/           # React components
 │   │   ├── common/           # Shared components (Header, etc.)
@@ -201,7 +201,7 @@ dist/
 │   ├── react-vendor-[hash].js # React libraries
 │   ├── ui-vendor-[hash].js    # UI libraries
 │   └── index-[hash].css       # Compiled styles
-└── nhs-logo.svg
+└── logo.svg
 ```
 
 ---
@@ -299,16 +299,13 @@ Modify `vite.config.ts` for:
 
 ### Colors
 
-NHS Brand Colors:
-- `nhs-blue`: #005EB8 (Primary)
-- `nhs-dark-blue`: #003087
-- `nhs-bright-blue`: #0072CE
-- `nhs-light-blue`: #41B6E6
-- `nhs-aqua`: #00A499
-- `nhs-green`: #007F3B
-- `nhs-warm-yellow`: #FFB81C
-- `nhs-orange`: #ED8B00
-- `nhs-red`: #DA291C
+Brand colours (teal-greens), defined in `tailwind.config.js`:
+- `brand`: #0E7C6B (primary, logo tile)
+- `brand-dark`: #0B4F46 (headings, pressed)
+- `brand-bright`: #12A189 (hover, accents)
+- `brand-light`: #5CCFB4 (on dark backgrounds)
+- `brand-mint`: #EFFAF7 (page background)
+- Status: `brand-green` #16A34A, `brand-yellow` #FFB81C, `brand-orange` #ED8B00, `brand-red` #DA291C
 
 ### Typography
 

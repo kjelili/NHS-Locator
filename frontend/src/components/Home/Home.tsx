@@ -89,7 +89,7 @@ export default function Home() {
       
       <main className="flex-1 flex flex-col">
         {/* Hero Section with Search */}
-        <section className="bg-gradient-to-br from-nhs-blue via-nhs-dark-blue to-nhs-blue relative overflow-hidden">
+        <section className="bg-gradient-to-br from-brand via-brand-dark to-brand relative overflow-hidden">
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10">
             <div className="absolute inset-0 bg-grid-white [mask-image:linear-gradient(0deg,transparent,white,transparent)]" />
@@ -102,7 +102,7 @@ export default function Home() {
             transition={{ duration: 8, repeat: Infinity }}
           />
           <motion.div 
-            className="absolute -bottom-20 -left-20 w-48 h-48 bg-nhs-aqua/20 rounded-full blur-3xl"
+            className="absolute -bottom-20 -left-20 w-48 h-48 bg-brand-aqua/20 rounded-full blur-3xl"
             animate={{ scale: [1.2, 1, 1.2], opacity: [0.3, 0.5, 0.3] }}
             transition={{ duration: 10, repeat: Infinity }}
           />
@@ -306,9 +306,9 @@ export default function Home() {
                 transition={{ delay: 0.2 }}
                 className="text-center max-w-md"
               >
-                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-nhs-blue/10 to-nhs-aqua/10 
+                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-brand/10 to-brand-aqua/10 
                               rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8">
-                  <Search className="w-10 h-10 sm:w-12 sm:h-12 text-nhs-blue/60" />
+                  <Search className="w-10 h-10 sm:w-12 sm:h-12 text-brand/60" />
                 </div>
                 
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-3 sm:mb-4">
@@ -338,8 +338,8 @@ export default function Home() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 + i * 0.1 }}
                         onClick={() => search(term)}
-                        className="bg-white text-nhs-blue px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm 
-                                 border border-nhs-blue/20 hover:border-nhs-blue/40 hover:bg-nhs-blue/5
+                        className="bg-white text-brand px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm 
+                                 border border-brand/20 hover:border-brand/40 hover:bg-brand/5
                                  transition-all duration-200 shadow-sm hover:shadow"
                       >
                         "{term}"
@@ -396,7 +396,7 @@ export default function Home() {
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
                 >
-                  <Loader2 className="w-12 h-12 sm:w-14 sm:h-14 text-nhs-blue mx-auto mb-4" />
+                  <Loader2 className="w-12 h-12 sm:w-14 sm:h-14 text-brand mx-auto mb-4" />
                 </motion.div>
                 <p className="text-slate-600 font-medium">Searching for facilities...</p>
                 <p className="text-sm text-slate-400 mt-2">Finding the best matches near you</p>

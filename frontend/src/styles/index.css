@@ -9,15 +9,15 @@
 
 :root {
   /* NHS Brand Colors */
-  --nhs-blue: #005EB8;
-  --nhs-dark-blue: #003087;
-  --nhs-bright-blue: #0072CE;
-  --nhs-light-blue: #41B6E6;
-  --nhs-aqua: #00A499;
-  --nhs-green: #007F3B;
-  --nhs-warm-yellow: #FFB81C;
-  --nhs-orange: #ED8B00;
-  --nhs-red: #DA291C;
+  --brand: #0E7C6B;
+  --brand-dark: #0B4F46;
+  --brand-bright: #12A189;
+  --brand-light: #5CCFB4;
+  --brand-aqua: #00A499;
+  --brand-green: #007F3B;
+  --brand-yellow: #FFB81C;
+  --brand-orange: #ED8B00;
+  --brand-red: #DA291C;
   
   /* Neutral Colors */
   --slate-50: #f8fafc;
@@ -70,8 +70,8 @@
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-nhs: 0 4px 14px 0 rgba(0, 94, 184, 0.15);
-  --shadow-nhs-lg: 0 10px 40px 0 rgba(0, 94, 184, 0.2);
+  --shadow-brand: 0 4px 14px 0 rgba(14, 124, 107, 0.15);
+  --shadow-brand-lg: 0 10px 40px 0 rgba(14, 124, 107, 0.2);
   
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -115,13 +115,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Focus Styles - Accessibility */
 :focus-visible {
-  outline: 2px solid var(--nhs-blue);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
 /* Selection */
 ::selection {
-  background: var(--nhs-blue);
+  background: var(--brand);
   color: white;
 }
 
@@ -161,14 +161,14 @@ h1, h2, h3, h4, h5, h6 {
 @layer utilities {
   /* Text Gradient */
   .text-gradient {
-    background: linear-gradient(135deg, var(--nhs-blue) 0%, var(--nhs-bright-blue) 100%);
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-bright) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   
   .text-gradient-warm {
-    background: linear-gradient(135deg, var(--nhs-orange) 0%, var(--nhs-warm-yellow) 100%);
+    background: linear-gradient(135deg, var(--brand-orange) 0%, var(--brand-yellow) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -178,7 +178,7 @@ h1, h2, h3, h4, h5, h6 {
   .bg-mesh {
     background-color: var(--slate-50);
     background-image: 
-      radial-gradient(at 40% 20%, rgba(0, 94, 184, 0.08) 0px, transparent 50%),
+      radial-gradient(at 40% 20%, rgba(14, 124, 107, 0.08) 0px, transparent 50%),
       radial-gradient(at 80% 80%, rgba(0, 162, 153, 0.08) 0px, transparent 50%),
       radial-gradient(at 0% 50%, rgba(65, 182, 230, 0.08) 0px, transparent 50%);
   }
@@ -269,20 +269,20 @@ h1, h2, h3, h4, h5, h6 {
   
   /* Primary Button */
   .btn-primary {
-    @apply bg-nhs-blue text-white font-medium px-6 py-3 rounded-xl;
-    @apply hover:bg-nhs-dark-blue transition-all duration-200;
-    @apply active:scale-[0.98] shadow-nhs hover:shadow-nhs-lg;
-    @apply focus-visible:ring-2 focus-visible:ring-nhs-blue focus-visible:ring-offset-2;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-nhs-blue;
+    @apply bg-brand text-white font-medium px-6 py-3 rounded-xl;
+    @apply hover:bg-brand-dark transition-all duration-200;
+    @apply active:scale-[0.98] shadow-brand hover:shadow-brand-lg;
+    @apply focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand;
   }
   
   /* Secondary Button */
   .btn-secondary {
-    @apply bg-white text-nhs-blue font-medium px-6 py-3 rounded-xl;
-    @apply border-2 border-nhs-blue/20 hover:border-nhs-blue/40;
-    @apply hover:bg-nhs-blue/5 transition-all duration-200;
+    @apply bg-white text-brand font-medium px-6 py-3 rounded-xl;
+    @apply border-2 border-brand/20 hover:border-brand/40;
+    @apply hover:bg-brand/5 transition-all duration-200;
     @apply active:scale-[0.98];
-    @apply focus-visible:ring-2 focus-visible:ring-nhs-blue focus-visible:ring-offset-2;
+    @apply focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2;
     @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
   
@@ -304,7 +304,7 @@ h1, h2, h3, h4, h5, h6 {
   
   .card-interactive {
     @apply card;
-    @apply hover:shadow-nhs hover:border-nhs-blue/10;
+    @apply hover:shadow-brand hover:border-brand/10;
     @apply active:scale-[0.99];
     @apply cursor-pointer;
   }
@@ -313,7 +313,7 @@ h1, h2, h3, h4, h5, h6 {
   .input-field {
     @apply w-full px-4 py-3 rounded-xl;
     @apply bg-white border-2 border-slate-200;
-    @apply focus:border-nhs-blue focus:ring-2 focus:ring-nhs-blue/20;
+    @apply focus:border-brand focus:ring-2 focus:ring-brand/20;
     @apply outline-none transition-all duration-200;
     @apply placeholder:text-slate-400;
     @apply disabled:bg-slate-100 disabled:cursor-not-allowed;
@@ -326,7 +326,7 @@ h1, h2, h3, h4, h5, h6 {
   }
   
   .badge-primary {
-    @apply badge bg-nhs-blue/10 text-nhs-blue;
+    @apply badge bg-brand/10 text-brand;
   }
   
   .badge-success {
@@ -350,8 +350,8 @@ h1, h2, h3, h4, h5, h6 {
   }
   
   .chip-active {
-    @apply chip bg-nhs-blue text-white;
-    @apply hover:bg-nhs-dark-blue;
+    @apply chip bg-brand text-white;
+    @apply hover:bg-brand-dark;
   }
 }
 
@@ -367,7 +367,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Marker Styles */
 .facility-marker {
-  background: var(--nhs-blue);
+  background: var(--brand);
   border: 3px solid white;
   border-radius: 50%;
   width: 36px;
@@ -385,23 +385,23 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .facility-marker.pharmacy {
-  background: var(--nhs-green);
+  background: var(--brand-green);
 }
 
 .facility-marker.gp_surgery {
-  background: var(--nhs-blue);
+  background: var(--brand);
 }
 
 .facility-marker.hospital {
-  background: var(--nhs-orange);
+  background: var(--brand-orange);
 }
 
 .facility-marker.urgent_care {
-  background: var(--nhs-red);
+  background: var(--brand-red);
 }
 
 .facility-marker.dental {
-  background: var(--nhs-light-blue);
+  background: var(--brand-light);
 }
 
 .facility-marker.walk_in_centre {
@@ -508,8 +508,8 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (prefers-contrast: high) {
   :root {
-    --nhs-blue: #0050a0;
-    --nhs-dark-blue: #002560;
+    --brand: #0050a0;
+    --brand-dark: #002560;
   }
   
   .card {

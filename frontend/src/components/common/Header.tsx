@@ -1,3 +1,4 @@
+import Logo from './Logo';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Heart, ArrowLeft, X, Home, Settings } from 'lucide-react';
@@ -42,42 +43,15 @@ export default function Header({ showBack = false, title, transparent = false }:
             ) : null}
             
             <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
-              {/* Modern Logo Icon */}
-              <div className="relative w-9 h-9 sm:w-10 sm:h-10">
-                <div className="absolute inset-0 bg-gradient-to-br from-nhs-blue via-nhs-bright-blue to-nhs-light-blue 
-                              rounded-xl shadow-lg shadow-nhs-blue/25"></div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <svg 
-                    viewBox="0 0 24 24" 
-                    className="w-5 h-5 sm:w-6 sm:h-6 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                    <path d="M12 6v6M9 9h6" />
-                  </svg>
-                </div>
-              </div>
-              {(isHome || title) && (
-                <motion.div
+              <Logo size="sm" iconOnly={Boolean(title) || !isHome} />
+              {title && (
+                <motion.span
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="flex items-baseline gap-1"
+                  className="font-bold text-base sm:text-lg text-slate-800 truncate max-w-[150px] sm:max-w-none"
                 >
-                  {title ? (
-                    <span className="font-bold text-base sm:text-lg text-slate-800 truncate max-w-[150px] sm:max-w-none">
-                      {title}
-                    </span>
-                  ) : (
-                    <>
-                      <span className="font-extrabold text-base sm:text-lg tracking-tight text-nhs-blue">NHS</span>
-                      <span className="font-bold text-base sm:text-lg tracking-tight text-nhs-blue">Locator</span>
-                    </>
-                  )}
-                </motion.div>
+                  {title}
+                </motion.span>
               )}
             </Link>
           </div>

@@ -1,5 +1,5 @@
 """
-Search-related models for NHS Locator
+Search-related models for CareLocator UK
 """
 from pydantic import BaseModel, Field
 from typing import Optional, List

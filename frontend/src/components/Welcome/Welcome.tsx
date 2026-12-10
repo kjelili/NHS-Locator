@@ -1,3 +1,4 @@
+import Logo from '../common/Logo';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -17,7 +18,7 @@ const features = [
     icon: Search,
     title: 'Smart Search',
     description: 'AI-powered natural language search finds exactly what you need',
-    gradient: 'from-blue-500 to-cyan-500',
+    gradient: 'from-teal-500 to-emerald-500',
   },
   {
     icon: MapPin,
@@ -161,7 +162,7 @@ export default function Welcome() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-brand-mint via-emerald-50 to-teal-50 overflow-hidden">
       <AnimatePresence mode="wait">
         {step === 'landing' ? (
           <motion.div
@@ -179,7 +180,7 @@ export default function Welcome() {
               
               {/* Animated Background Circles */}
               <motion.div 
-                className="absolute -top-40 -right-40 w-80 h-80 bg-nhs-blue/10 rounded-full blur-3xl"
+                className="absolute -top-40 -right-40 w-80 h-80 bg-brand/10 rounded-full blur-3xl"
                 animate={{ scale: [1, 1.2, 1], rotate: [0, 90, 0] }}
                 transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
               />
@@ -198,29 +199,8 @@ export default function Welcome() {
               >
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {/* Modern Logo Icon */}
-                    <div className="relative w-10 h-10 sm:w-12 sm:h-12">
-                      <div className="absolute inset-0 bg-gradient-to-br from-nhs-blue via-nhs-bright-blue to-nhs-light-blue 
-                                    rounded-xl shadow-lg shadow-nhs-blue/25"></div>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <svg 
-                          viewBox="0 0 24 24" 
-                          className="w-5 h-5 sm:w-6 sm:h-6 text-white"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                          <path d="M12 6v6M9 9h6" />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-nhs-blue">NHS</span>
-                      <span className="font-bold text-xl sm:text-2xl tracking-tight text-nhs-blue">Locator</span>
-                    </div>
+                    <Logo size="md" />
+
                   </div>
                   <div className="flex items-center gap-2 sm:gap-3">
                     <div className="hidden sm:flex items-center gap-1 text-sm text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full">
@@ -245,8 +225,8 @@ export default function Welcome() {
                       variants={itemVariants}
                       className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-slate-200/50 mb-6 sm:mb-8"
                     >
-                      <Sparkles className="w-4 h-4 text-amber-500" />
-                      <span className="text-sm font-medium text-slate-700">AI-Powered Healthcare Search</span>
+                      <Sparkles className="w-4 h-4 text-brand" />
+                      <span className="text-sm font-medium text-slate-700">Free · Independent · UK-wide</span>
                     </motion.div>
 
                     {/* Main Heading */}
@@ -254,9 +234,9 @@ export default function Welcome() {
                       variants={itemVariants}
                       className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 leading-tight tracking-tight"
                     >
-                      Find NHS Care
+                      Find Healthcare
                       <br />
-                      <span className="bg-gradient-to-r from-nhs-blue via-nhs-bright-blue to-nhs-aqua bg-clip-text text-transparent">
+                      <span className="bg-gradient-to-r from-brand via-brand-bright to-brand-aqua bg-clip-text text-transparent">
                         Near You
                       </span>
                     </motion.h1>
@@ -266,8 +246,8 @@ export default function Welcome() {
                       variants={itemVariants}
                       className="mt-4 sm:mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed"
                     >
-                      Instantly locate pharmacies, GP surgeries, hospitals, and walk-in centres. 
-                      Get directions, opening hours, and contact details all in one place.
+                      Enter your postcode to see pharmacies, GPs, dentists, hospitals and more around you,
+                      with opening hours, phone numbers and directions.
                     </motion.p>
 
                     {/* Search card: postcode -> pick services -> search */}
@@ -293,7 +273,7 @@ export default function Welcome() {
                           value={postcode}
                           onChange={(e) => { setPostcode(e.target.value); setFormError(null); }}
                           className="w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-slate-200 text-lg uppercase
-                                   placeholder:normal-case focus:border-nhs-blue focus:outline-none"
+                                   placeholder:normal-case focus:border-brand focus:outline-none"
                         />
                       </div>
                       <p className="mt-2 text-sm text-slate-500">Leave blank to use your current location.</p>
@@ -314,7 +294,7 @@ export default function Welcome() {
                                 onClick={() => toggleService(service.type)}
                                 className={`flex items-center gap-2 px-3 py-3 rounded-2xl border-2 text-sm font-medium transition-all
                                   ${isSelected
-                                    ? 'border-nhs-blue bg-nhs-blue/10 text-nhs-blue'
+                                    ? 'border-brand bg-brand/10 text-brand'
                                     : `border-transparent ${service.color} hover:border-slate-300`}`}
                               >
                                 {isSelected
@@ -335,9 +315,9 @@ export default function Welcome() {
                       <button
                         type="submit"
                         disabled={isFinding}
-                        className="group mt-6 w-full bg-gradient-to-r from-nhs-blue to-nhs-dark-blue text-white
+                        className="group mt-6 w-full bg-gradient-to-r from-brand to-brand-dark text-white
                                  font-semibold px-8 py-4 rounded-2xl flex items-center justify-center gap-2
-                                 shadow-xl shadow-nhs-blue/25 hover:shadow-2xl hover:shadow-nhs-blue/30
+                                 shadow-xl shadow-brand/25 hover:shadow-2xl hover:shadow-brand/30
                                  disabled:opacity-70 transition-all duration-200"
                       >
                         {isFinding
@@ -366,7 +346,7 @@ export default function Welcome() {
                       transition={{ delay: 0.6 + index * 0.1 }}
                       className="text-center"
                     >
-                      <div className="text-2xl sm:text-4xl font-bold text-nhs-blue">{stat.value}</div>
+                      <div className="text-2xl sm:text-4xl font-bold text-brand">{stat.value}</div>
                       <div className="text-xs sm:text-sm text-slate-500 mt-1">{stat.label}</div>
                     </motion.div>
                   ))}
@@ -385,7 +365,7 @@ export default function Welcome() {
                 >
                   <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900">
                     Everything you need,
-                    <span className="text-nhs-blue"> one search away</span>
+                    <span className="text-brand"> one search away</span>
                   </h2>
                   <p className="mt-3 sm:mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
                     Our intelligent search understands what you're looking for and finds the best matches nearby.
@@ -422,7 +402,7 @@ export default function Welcome() {
             </div>
 
             {/* Bottom CTA */}
-            <div className="bg-gradient-to-br from-nhs-blue to-nhs-dark-blue py-12 sm:py-20">
+            <div className="bg-gradient-to-br from-brand to-brand-dark py-12 sm:py-20">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -437,7 +417,7 @@ export default function Welcome() {
                   </p>
                   <button
                     onClick={handleGetStarted}
-                    className="group bg-white text-nhs-blue font-semibold px-8 sm:px-10 py-4 rounded-2xl
+                    className="group bg-white text-brand font-semibold px-8 sm:px-10 py-4 rounded-2xl
                              inline-flex items-center gap-2 shadow-xl hover:shadow-2xl
                              transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                   >
@@ -452,27 +432,10 @@ export default function Welcome() {
             <footer className="bg-slate-900 py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
               <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 text-slate-400">
-                  <div className="w-7 h-7 bg-gradient-to-br from-nhs-blue to-nhs-bright-blue rounded-lg flex items-center justify-center">
-                    <svg 
-                      viewBox="0 0 24 24" 
-                      className="w-4 h-4 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                      <path d="M12 6v6M9 9h6" />
-                    </svg>
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-semibold text-slate-300">NHS</span>
-                    <span className="font-medium text-slate-300">Locator</span>
-                  </div>
+                  <Logo size="sm" inverted />
                 </div>
                 <p className="text-sm text-slate-500 text-center sm:text-right">
-                  Built with care for the NHS. Data from NHS Digital.
+                  Independent service, not affiliated with the NHS. Data: OpenStreetMap contributors, NHS ODS, postcodes.io.
                 </p>
               </div>
             </footer>
@@ -488,14 +451,14 @@ export default function Welcome() {
             className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 py-12"
           >
             {/* Background Elements */}
-            <div className="absolute inset-0 bg-gradient-to-br from-nhs-blue via-nhs-dark-blue to-nhs-blue opacity-95" />
+            <div className="absolute inset-0 bg-gradient-to-br from-brand via-brand-dark to-brand opacity-95" />
             <motion.div 
               className="absolute top-20 right-20 w-60 h-60 bg-white/10 rounded-full blur-3xl"
               animate={{ scale: [1, 1.2, 1] }}
               transition={{ duration: 8, repeat: Infinity }}
             />
             <motion.div 
-              className="absolute bottom-20 left-20 w-80 h-80 bg-nhs-aqua/20 rounded-full blur-3xl"
+              className="absolute bottom-20 left-20 w-80 h-80 bg-brand-aqua/20 rounded-full blur-3xl"
               animate={{ scale: [1.2, 1, 1.2] }}
               transition={{ duration: 10, repeat: Infinity }}
             />
@@ -518,9 +481,9 @@ export default function Welcome() {
                 className="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl"
               >
                 {/* Icon */}
-                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-nhs-blue to-nhs-bright-blue 
+                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-brand to-brand-bright 
                               rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8
-                              shadow-lg shadow-nhs-blue/30">
+                              shadow-lg shadow-brand/30">
                   <motion.div
                     animate={{ y: [0, -8, 0] }}
                     transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
@@ -574,9 +537,9 @@ export default function Welcome() {
                   <button
                     onClick={handleEnableLocation}
                     disabled={isLoading}
-                    className="w-full bg-gradient-to-r from-nhs-blue to-nhs-dark-blue text-white 
+                    className="w-full bg-gradient-to-r from-brand to-brand-dark text-white 
                              font-semibold px-6 py-4 rounded-xl flex items-center justify-center gap-2 
-                             shadow-lg shadow-nhs-blue/25 hover:shadow-xl disabled:opacity-70
+                             shadow-lg shadow-brand/25 hover:shadow-xl disabled:opacity-70
                              transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                   >
                     {isLoading ? (

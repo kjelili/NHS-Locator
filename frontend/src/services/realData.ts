@@ -1,5 +1,5 @@
 /**
- * NHS Locator - Real Data Service
+ * CareLocator UK - Real Data Service
  * Fetches actual NHS facility data from free public APIs
  * 
  * Data Sources:

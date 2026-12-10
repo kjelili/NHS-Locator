@@ -166,7 +166,7 @@ Examples:
 • Best times to visit
 • Specific services used"
                         className="w-full h-40 p-4 border border-slate-200 rounded-xl resize-none 
-                                 focus:outline-none focus:ring-2 focus:ring-nhs-blue/30 focus:border-nhs-blue
+                                 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand
                                  text-slate-700 placeholder:text-slate-400"
                         autoFocus
                       />
@@ -175,8 +175,8 @@ Examples:
                         <button
                           onClick={saveNote}
                           disabled={!content.trim()}
-                          className="flex-1 flex items-center justify-center gap-2 py-3 bg-nhs-blue 
-                                   hover:bg-nhs-dark-blue text-white font-medium rounded-xl 
+                          className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand 
+                                   hover:bg-brand-dark text-white font-medium rounded-xl 
                                    transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Save className="w-4 h-4" />
@@ -234,7 +234,7 @@ Examples:
                       <p className="text-slate-500 mb-4">No notes yet</p>
                       <button
                         onClick={() => setIsEditing(true)}
-                        className="px-6 py-2.5 bg-nhs-blue hover:bg-nhs-dark-blue text-white 
+                        className="px-6 py-2.5 bg-brand hover:bg-brand-dark text-white 
                                  font-medium rounded-xl transition-colors"
                       >
                         Add a Note

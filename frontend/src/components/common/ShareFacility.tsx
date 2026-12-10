@@ -53,7 +53,7 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
   };
 
   const handleEmail = () => {
-    const subject = `NHS Facility: ${facility.name}`;
+    const subject = `Health service: ${facility.name}`;
     const url = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(shareText)}`;
     window.location.href = url;
   };
@@ -67,10 +67,10 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
       <!DOCTYPE html>
       <html>
       <head>
-        <title>${esc(facility.name)} - NHS Locator</title>
+        <title>${esc(facility.name)} - CareLocator UK</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
-          h1 { color: #005EB8; margin-bottom: 5px; }
+          h1 { color: #0E7C6B; margin-bottom: 5px; }
           .type { color: #666; margin-bottom: 20px; }
           .section { margin-bottom: 15px; }
           .label { font-weight: bold; color: #333; }
@@ -105,8 +105,8 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
         ` : ''}
         
         <div class="footer">
-          Printed from NHS Locator - ${new Date().toLocaleDateString()}
-          <br>Find more NHS services at ${esc(window.location.origin)}
+          Printed from CareLocator UK - ${new Date().toLocaleDateString('en-GB')}
+          <br>Find more care services at ${esc(window.location.origin)}
         </div>
       </body>
       </html>
@@ -182,7 +182,7 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
               {/* Header */}
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Share2 className="w-5 h-5 text-nhs-blue" />
+                  <Share2 className="w-5 h-5 text-brand" />
                   <h2 className="font-semibold text-slate-800">Share Facility</h2>
                 </div>
                 <button

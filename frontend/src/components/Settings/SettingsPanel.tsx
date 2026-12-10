@@ -51,7 +51,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
             {/* Header */}
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Settings className="w-5 h-5 text-nhs-blue" />
+                <Settings className="w-5 h-5 text-brand" />
                 <h2 className="font-semibold text-lg text-slate-800">Settings</h2>
               </div>
               <button
@@ -85,7 +85,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <button
                     onClick={() => setDarkMode?.(!settings?.darkMode)}
                     className={`relative w-12 h-7 rounded-full transition-colors ${
-                      settings?.darkMode ? 'bg-nhs-blue' : 'bg-slate-200'
+                      settings?.darkMode ? 'bg-brand' : 'bg-slate-200'
                     }`}
                   >
                     <motion.div
@@ -108,7 +108,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <button
                     onClick={() => setHighContrast?.(!settings?.highContrast)}
                     className={`relative w-12 h-7 rounded-full transition-colors ${
-                      settings?.highContrast ? 'bg-nhs-blue' : 'bg-slate-200'
+                      settings?.highContrast ? 'bg-brand' : 'bg-slate-200'
                     }`}
                   >
                     <motion.div
@@ -135,7 +135,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                       onClick={() => setFontSize?.(size.value as any)}
                       className={`py-3 rounded-xl font-medium transition-colors ${
                         settings?.fontSize === size.value
-                          ? 'bg-nhs-blue text-white'
+                          ? 'bg-brand text-white'
                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
@@ -169,7 +169,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <button
                     onClick={() => setReducedMotion?.(!settings?.reducedMotion)}
                     className={`relative w-12 h-7 rounded-full transition-colors ${
-                      settings?.reducedMotion ? 'bg-nhs-blue' : 'bg-slate-200'
+                      settings?.reducedMotion ? 'bg-brand' : 'bg-slate-200'
                     }`}
                   >
                     <motion.div
@@ -202,7 +202,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <button
                     onClick={() => setNotifications?.(!settings?.notifications)}
                     className={`relative w-12 h-7 rounded-full transition-colors ${
-                      settings?.notifications ? 'bg-nhs-blue' : 'bg-slate-200'
+                      settings?.notifications ? 'bg-brand' : 'bg-slate-200'
                     }`}
                   >
                     <motion.div
@@ -214,19 +214,19 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                 </div>
               </section>
 
-              {/* NHS Resources */}
+              {/* Official health resources */}
               <section>
                 <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">
-                  NHS Resources
+                  Official Health Resources
                 </h3>
                 <div className="space-y-2">
                   <a
                     href="https://111.nhs.uk"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block px-4 py-3 bg-nhs-blue/5 hover:bg-nhs-blue/10 rounded-xl transition-colors"
+                    className="block px-4 py-3 bg-brand/5 hover:bg-brand/10 rounded-xl transition-colors"
                   >
-                    <p className="font-medium text-nhs-blue">NHS 111 Online</p>
+                    <p className="font-medium text-brand">NHS 111 Online</p>
                     <p className="text-sm text-slate-500">Get medical help and advice</p>
                   </a>
                   <a
@@ -253,9 +253,9 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
               {/* App Info */}
               <section className="pt-4 border-t border-slate-200">
                 <p className="text-sm text-slate-400 text-center">
-                  NHS Locator v1.0.0
+                  CareLocator UK v1.1.0
                   <br />
-                  Built with care for the NHS
+                  Independent service, not affiliated with the NHS
                 </p>
               </section>
             </div>

@@ -1,5 +1,5 @@
 """
-NHS Locator API - Main Application
+CareLocator UK API - Main Application
 FastAPI backend for NHS healthcare facility finder
 """
 from fastapi import FastAPI, Request
@@ -27,7 +27,7 @@ logger = logging.getLogger("nhs_locator")
 async def lifespan(app: FastAPI):
     """Handle startup and shutdown events"""
     # Startup
-    logger.info("NHS Locator API starting up")
+    logger.info("CareLocator UK API starting up")
     settings = get_settings()
     logger.info("Default location: %s, %s", settings.default_latitude, settings.default_longitude)
     for name, ok in [
@@ -50,14 +50,14 @@ async def lifespan(app: FastAPI):
     yield
     
     # Shutdown
-    logger.info("NHS Locator API shutting down")
+    logger.info("CareLocator UK API shutting down")
 
 
 # Create FastAPI app
 settings = get_settings()
 
 app = FastAPI(
-    title="NHS Locator API",
+    title="CareLocator UK API",
     description="""
     AI-powered NHS healthcare facility finder API.
     
@@ -111,7 +111,7 @@ app.include_router(favorites_router, prefix="/api")
 async def root():
     """API root - returns basic info"""
     return {
-        "name": "NHS Locator API",
+        "name": "CareLocator UK API",
         "version": "1.0.0",
         "status": "healthy",
         "docs": "/docs",

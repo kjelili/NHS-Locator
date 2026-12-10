@@ -97,7 +97,7 @@ export default function PostcodeSearch({ onLocationSet, onClose, isOpen }: Postc
           >
             <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
               {/* Header */}
-              <div className="bg-gradient-to-r from-nhs-blue to-nhs-dark-blue px-6 py-4 flex items-center justify-between">
+              <div className="bg-gradient-to-r from-brand to-brand-dark px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                     <MapPin className="w-5 h-5 text-white" />
@@ -130,7 +130,7 @@ export default function PostcodeSearch({ onLocationSet, onClose, isOpen }: Postc
                       placeholder="Enter postcode (e.g., NE1 4LP)"
                       className="w-full px-4 py-4 pr-12 border-2 border-slate-200 rounded-xl
                                text-lg font-medium text-center tracking-wider
-                               focus:border-nhs-blue focus:ring-2 focus:ring-nhs-blue/20
+                               focus:border-brand focus:ring-2 focus:ring-brand/20
                                outline-none transition-all placeholder:text-slate-400
                                placeholder:tracking-normal placeholder:font-normal"
                       autoFocus
@@ -185,8 +185,8 @@ export default function PostcodeSearch({ onLocationSet, onClose, isOpen }: Postc
                   <button
                     type="submit"
                     disabled={isLoading || !postcode.trim()}
-                    className="w-full mt-4 bg-nhs-blue text-white font-semibold py-4 rounded-xl
-                             hover:bg-nhs-dark-blue transition-colors flex items-center justify-center gap-2
+                    className="w-full mt-4 bg-brand text-white font-semibold py-4 rounded-xl
+                             hover:bg-brand-dark transition-colors flex items-center justify-center gap-2
                              disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isLoading ? (
