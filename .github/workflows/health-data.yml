@@ -40,7 +40,7 @@ jobs:
           osmium tags-filter uk.osm.pbf \
             nwr/amenity=pharmacy,doctors,dentist,optician,hospital,clinic,ambulance_station,nursing_home,social_facility \
             nwr/shop=optician,chemist \
-            nwr/emergency=yes,ambulance_station \
+            nwr/emergency=ambulance_station \
             nwr/healthcare \
             -o health.osm.pbf -O
           osmium export health.osm.pbf -f geojsonseq --add-unique-id=type_id \

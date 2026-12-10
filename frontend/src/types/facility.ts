@@ -11,6 +11,7 @@ export type FacilityType =
   | 'urgent_treatment_centre'
   | 'minor_injuries'
   | 'walk_in_centre'
+  | 'clinic'
   | 'urgent_care'
   | 'nhs_111'
   // Mental Health Services
@@ -131,6 +132,7 @@ export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string;
   urgent_treatment_centre: { label: 'Urgent Treatment Centre', icon: '⚡', color: '#DA291C', category: 'Urgent & Emergency' },
   minor_injuries: { label: 'Minor Injuries Unit', icon: '🩹', color: '#ED8B00', category: 'Urgent & Emergency' },
   walk_in_centre: { label: 'Walk-in Centre', icon: '🚶', color: '#12A189', category: 'Urgent & Emergency' },
+  clinic: { label: 'Clinic', icon: '🩺', color: '#0B4F46', category: 'Primary Care' },
   urgent_care: { label: 'Urgent Care', icon: '🚑', color: '#DA291C', category: 'Urgent & Emergency' },
   nhs_111: { label: 'NHS 111', icon: '📞', color: '#0E7C6B', category: 'Urgent & Emergency' },
   
