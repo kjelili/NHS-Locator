@@ -192,7 +192,7 @@ export function useSearch(): UseSearchReturn {
       setTotal(merged.length);
       setHasMore(false);
     } catch {
-      setError('Failed to search. Please try again.');
+      setError('Service data is temporarily unavailable. Please try again in a few minutes.');
     } finally {
       setIsLoading(false);
       setIsSearching(false);
