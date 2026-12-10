@@ -137,15 +137,15 @@ export default function SearchBar({ onSearch, onFilterClick, onClear }: SearchBa
           >
             <SlidersHorizontal className="w-5 h-5 text-slate-600" />
             {hasActiveFilters && (
-              <span className="absolute top-2 right-2 w-2 h-2 bg-nhs-blue rounded-full" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-brand rounded-full" />
             )}
           </button>
 
           {/* Search Button */}
           <button
             type="submit"
-            className="bg-nhs-blue text-white px-4 sm:px-6 py-3 rounded-xl mr-1
-                     hover:bg-nhs-dark-blue transition-colors font-medium text-sm sm:text-base
+            className="bg-brand text-white px-4 sm:px-6 py-3 rounded-xl mr-1
+                     hover:bg-brand-dark transition-colors font-medium text-sm sm:text-base
                      touch-target whitespace-nowrap"
           >
             Search
@@ -179,8 +179,8 @@ export default function SearchBar({ onSearch, onFilterClick, onClear }: SearchBa
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50
                                text-left transition-colors touch-target"
                     >
-                      <div className="w-9 h-9 bg-nhs-blue/10 rounded-lg flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-nhs-blue" />
+                      <div className="w-9 h-9 bg-brand/10 rounded-lg flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-brand" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-slate-800 truncate text-sm sm:text-base">
@@ -226,7 +226,7 @@ export default function SearchBar({ onSearch, onFilterClick, onClear }: SearchBa
             {/* Loading */}
             {isLoading && suggestions.length === 0 && (
               <div className="py-8 text-center">
-                <Loader2 className="w-6 h-6 text-nhs-blue animate-spin mx-auto mb-2" />
+                <Loader2 className="w-6 h-6 text-brand animate-spin mx-auto mb-2" />
                 <p className="text-sm text-slate-500">Searching...</p>
               </div>
             )}

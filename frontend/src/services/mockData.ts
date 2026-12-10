@@ -1,5 +1,5 @@
 /**
- * NHS Locator - Mock Data Service
+ * CareLocator UK - Mock Data Service
  * Provides realistic demo data for standalone operation without backend
  */
 

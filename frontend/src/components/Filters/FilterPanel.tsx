@@ -88,7 +88,7 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
               <div className="flex items-center gap-3">
                 <h2 className="text-lg sm:text-xl font-bold text-slate-800">Filters</h2>
                 {activeFilterCount > 0 && (
-                  <span className="bg-nhs-blue text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-brand text-white text-xs font-bold px-2 py-0.5 rounded-full">
                     {activeFilterCount}
                   </span>
                 )}
@@ -133,18 +133,18 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
                         onClick={() => handleFacilityTypeToggle(type as FacilityType)}
                         className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all text-left
                                   ${isSelected 
-                                    ? 'border-nhs-blue bg-nhs-blue/5' 
+                                    ? 'border-brand bg-brand/5' 
                                     : 'border-slate-200 hover:border-slate-300'
                                   }`}
                       >
                         <span className="text-xl">{info.icon}</span>
                         <span className={`text-sm font-medium truncate ${
-                          isSelected ? 'text-nhs-blue' : 'text-slate-700'
+                          isSelected ? 'text-brand' : 'text-slate-700'
                         }`}>
                           {info.label}
                         </span>
                         {isSelected && (
-                          <Check className="w-4 h-4 text-nhs-blue ml-auto shrink-0" />
+                          <Check className="w-4 h-4 text-brand ml-auto shrink-0" />
                         )}
                       </button>
                     );
@@ -189,7 +189,7 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
                         onClick={() => handleServiceToggle(service.id)}
                         className={`px-3.5 py-2 rounded-full text-sm font-medium transition-all
                                   ${isSelected 
-                                    ? 'bg-nhs-blue text-white' 
+                                    ? 'bg-brand text-white' 
                                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                   }`}
                       >
@@ -226,8 +226,8 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
             <div className="p-4 sm:p-6 border-t border-slate-100 bg-slate-50 safe-area-bottom">
               <button
                 onClick={onApply}
-                className="w-full bg-nhs-blue text-white font-semibold py-3.5 rounded-xl
-                         hover:bg-nhs-dark-blue transition-colors shadow-lg shadow-nhs-blue/25
+                className="w-full bg-brand text-white font-semibold py-3.5 rounded-xl
+                         hover:bg-brand-dark transition-colors shadow-lg shadow-brand/25
                          active:scale-[0.98] touch-target"
               >
                 Apply Filters
@@ -268,7 +268,7 @@ function FilterSection({
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-slate-800">{title}</h3>
           {count > 0 && (
-            <span className="bg-nhs-blue/10 text-nhs-blue text-xs font-bold px-2 py-0.5 rounded-full">
+            <span className="bg-brand/10 text-brand text-xs font-bold px-2 py-0.5 rounded-full">
               {count}
             </span>
           )}
@@ -318,7 +318,7 @@ function FilterCheckbox({
         />
         <div className={`w-5 h-5 rounded-md border-2 transition-all flex items-center justify-center
                       ${checked 
-                        ? 'bg-nhs-blue border-nhs-blue' 
+                        ? 'bg-brand border-brand' 
                         : 'border-slate-300 bg-white'}`}>
           {checked && <Check className="w-3.5 h-3.5 text-white" />}
         </div>

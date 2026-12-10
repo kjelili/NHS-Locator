@@ -1,5 +1,5 @@
 /**
- * NHS Locator - API Service
+ * CareLocator UK - API Service
  * Unified API layer that uses real data from public APIs
  * Falls back to mock data if real APIs are unavailable
  */

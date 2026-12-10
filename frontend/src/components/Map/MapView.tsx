@@ -22,8 +22,8 @@ function MapFallback({ facilities, userLocation }: {
       {/* Map Placeholder Header */}
       <div className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-nhs-blue/10 rounded-lg flex items-center justify-center">
-            <MapPin className="w-4 h-4 text-nhs-blue" />
+          <div className="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center">
+            <MapPin className="w-4 h-4 text-brand" />
           </div>
           <div>
             <p className="text-sm font-medium text-slate-800">Map View</p>
@@ -35,7 +35,7 @@ function MapFallback({ facilities, userLocation }: {
             href={`https://www.google.com/maps/search/NHS+facilities/@${userLocation.latitude},${userLocation.longitude},14z`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-nhs-blue hover:underline"
+            className="flex items-center gap-1.5 text-sm text-brand hover:underline"
           >
             Open in Google Maps
             <ExternalLink className="w-4 h-4" />
@@ -58,7 +58,7 @@ function MapFallback({ facilities, userLocation }: {
         </div>
 
         {facilities.map((facility) => {
-          const typeInfo = FACILITY_TYPES[facility.type] || { icon: '🏥', color: '#005EB8', label: 'Healthcare' };
+          const typeInfo = FACILITY_TYPES[facility.type] || { icon: '🏥', color: '#0E7C6B', label: 'Healthcare' };
           const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${facility.location.latitude},${facility.location.longitude}`;
           
           return (
@@ -68,7 +68,7 @@ function MapFallback({ facilities, userLocation }: {
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-100 
-                       hover:border-nhs-blue/30 hover:shadow-md transition-all group"
+                       hover:border-brand/30 hover:shadow-md transition-all group"
             >
               <div 
                 className="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0"
@@ -77,14 +77,14 @@ function MapFallback({ facilities, userLocation }: {
                 {typeInfo.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-slate-800 truncate text-sm group-hover:text-nhs-blue">
+                <p className="font-medium text-slate-800 truncate text-sm group-hover:text-brand">
                   {facility.name}
                 </p>
                 <p className="text-xs text-slate-500">
                   {facility.distance_miles?.toFixed(1)} miles • {typeInfo.label}
                 </p>
               </div>
-              <Navigation className="w-4 h-4 text-slate-400 group-hover:text-nhs-blue shrink-0" />
+              <Navigation className="w-4 h-4 text-slate-400 group-hover:text-brand shrink-0" />
             </a>
           );
         })}
@@ -172,7 +172,7 @@ function GoogleMapWrapper({
     return (
       <div className="h-full min-h-[500px] flex items-center justify-center bg-slate-100">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 text-nhs-blue animate-spin mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 text-brand animate-spin mx-auto mb-2" />
           <p className="text-slate-600">Loading map...</p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 """
-User-related models for NHS Locator
+User-related models for CareLocator UK
 """
 from pydantic import BaseModel
 from typing import List, Optional

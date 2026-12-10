@@ -21,7 +21,7 @@ const radiusOptions = [
 const allQuickActions = [
   // Primary Care
   { id: 'gp', label: 'GP', fullLabel: 'GP Surgery', icon: Stethoscope, searchTerm: 'gp',
-    gradient: 'from-nhs-bright-blue to-nhs-blue', shadowColor: 'shadow-nhs-blue/25' },
+    gradient: 'from-brand-bright to-brand', shadowColor: 'shadow-brand/25' },
   { id: 'pharmacy', label: 'Pharmacy', fullLabel: 'Pharmacy', icon: Pill, searchTerm: 'pharmacy',
     gradient: 'from-emerald-500 to-emerald-600', shadowColor: 'shadow-emerald-500/25' },
   { id: 'dental', label: 'Dental', fullLabel: 'Dentist', icon: Smile, searchTerm: 'dental',
@@ -91,7 +91,7 @@ export default function QuickActions({ onQuickSearch, isLoading }: QuickActionsP
                       setShowRadiusMenu(false);
                     }}
                     className={`w-full px-4 py-2.5 text-sm text-left hover:bg-slate-100 transition-colors
-                              ${selectedRadius === option.value ? 'bg-nhs-blue/10 text-nhs-blue font-medium' : 'text-slate-700'}`}
+                              ${selectedRadius === option.value ? 'bg-brand/10 text-brand font-medium' : 'text-slate-700'}`}
                   >
                     {option.label}
                   </button>

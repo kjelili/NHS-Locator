@@ -1,5 +1,5 @@
 """
-Configuration settings for NHS Locator Backend
+Configuration settings for CareLocator UK Backend
 """
 from pydantic_settings import BaseSettings
 from functools import lru_cache
@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables"""
     
     # App settings
-    app_name: str = "NHS Locator API"
+    app_name: str = "CareLocator UK API"
     debug: bool = False
     api_prefix: str = "/api"
     
@@ -21,8 +21,8 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000",
         "http://127.0.0.1:5173",
         "https://nhs-locator.vercel.app",
-        "https://nhslocator.com",
-        "https://www.nhslocator.com",
+        "https://mycarelocator.com",
+        "https://www.mycarelocator.com",
     ]
 
     # NHS Digital API (optional: features that need it are skipped when unset)

@@ -21,7 +21,7 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
   const typeInfo = FACILITY_TYPES[facility.type] || { 
     icon: '🏥', 
     label: 'Healthcare', 
-    color: '#005EB8' 
+    color: '#0E7C6B' 
   };
   const isOpen = facility.is_open;
   const isFav = isFavorite(facility.id);
@@ -131,8 +131,8 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
                   }}
                   className={`p-2 rounded-lg transition-colors ${
                     isInCompare 
-                      ? 'bg-nhs-blue/10 text-nhs-blue' 
-                      : 'hover:bg-slate-100 text-slate-300 hover:text-nhs-blue'
+                      ? 'bg-brand/10 text-brand' 
+                      : 'hover:bg-slate-100 text-slate-300 hover:text-brand'
                   }`}
                   aria-label={isInCompare ? 'Remove from compare' : 'Add to compare'}
                   title={isInCompare ? 'Remove from compare' : 'Compare (max 3)'}
@@ -165,7 +165,7 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
               {/* Distance */}
               {facility.distance_miles !== undefined && (
                 <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                  <Navigation className="w-4 h-4 text-nhs-blue" />
+                  <Navigation className="w-4 h-4 text-brand" />
                   <span className="font-medium">{facility.distance_miles.toFixed(1)} mi</span>
                 </div>
               )}
@@ -217,7 +217,7 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
                 {facility.key_services.slice(0, 3).map((service, i) => (
                   <span 
                     key={i}
-                    className="bg-nhs-blue/5 text-nhs-blue text-xs font-medium px-2.5 py-1 rounded-md"
+                    className="bg-brand/5 text-brand text-xs font-medium px-2.5 py-1 rounded-md"
                   >
                     {service}
                   </span>
@@ -236,8 +236,8 @@ export default function FacilityCard({ facility, compact = false }: FacilityCard
         <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">
           <button
             onClick={handleDirectionsClick}
-            className="flex-1 flex items-center justify-center gap-2 bg-nhs-blue text-white 
-                     font-medium py-2.5 rounded-xl hover:bg-nhs-dark-blue transition-colors
+            className="flex-1 flex items-center justify-center gap-2 bg-brand text-white 
+                     font-medium py-2.5 rounded-xl hover:bg-brand-dark transition-colors
                      text-sm touch-target"
           >
             <Navigation className="w-4 h-4" />

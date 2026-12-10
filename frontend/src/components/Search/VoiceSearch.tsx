@@ -97,7 +97,7 @@ export default function VoiceSearch({ onResult }: VoiceSearchProps) {
         title="Voice search"
       >
         <Mic className={`w-5 h-5 transition-colors ${
-          isListening ? 'text-red-500' : 'text-slate-400 group-hover:text-nhs-blue'
+          isListening ? 'text-red-500' : 'text-slate-400 group-hover:text-brand'
         }`} />
       </button>
 

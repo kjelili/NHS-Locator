@@ -7,22 +7,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        // NHS Brand Colors
-        'nhs-blue': '#005EB8',
-        'nhs-dark-blue': '#003087',
-        'nhs-bright-blue': '#0072CE',
-        'nhs-light-blue': '#41B6E6',
-        'nhs-aqua': '#00A499',
-        'nhs-green': '#007F3B',
-        'nhs-warm-yellow': '#FFB81C',
-        'nhs-orange': '#ED8B00',
-        'nhs-red': '#DA291C',
-        'nhs-pink': '#AE2573',
-        'nhs-purple': '#330072',
+        // CareLocator brand: teal-greens
+        'brand': '#0E7C6B',        // primary (logo tile)
+        'brand-dark': '#0B4F46',   // headings, pressed states
+        'brand-bright': '#12A189', // hover, accents
+        'brand-light': '#5CCFB4',  // on dark backgrounds
+        'brand-mint': '#EFFAF7',   // page wash
+        'brand-aqua': '#14B8A6',
+        'brand-green': '#16A34A',
+        'brand-yellow': '#FFB81C',
+        'brand-orange': '#ED8B00',
+        'brand-red': '#DA291C',
+        'brand-pink': '#AE2573',
+        'brand-purple': '#330072',
         // Neutral tones
-        'nhs-pale-grey': '#E8EDEE',
-        'nhs-mid-grey': '#768692',
-        'nhs-dark-grey': '#425563',
+        'brand-pale-grey': '#E8EDEE',
+        'brand-mid-grey': '#768692',
+        'brand-dark-grey': '#425563',
       },
       fontFamily: {
         'sans': ['DM Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'sans-serif'],
@@ -93,9 +94,9 @@ export default {
         },
       },
       boxShadow: {
-        'nhs': '0 4px 14px 0 rgba(0, 94, 184, 0.15)',
-        'nhs-lg': '0 10px 40px 0 rgba(0, 94, 184, 0.2)',
-        'nhs-xl': '0 20px 60px 0 rgba(0, 94, 184, 0.25)',
+        'brand': '0 4px 14px 0 rgba(14, 124, 107, 0.15)',
+        'brand-lg': '0 10px 40px 0 rgba(14, 124, 107, 0.2)',
+        'brand-xl': '0 20px 60px 0 rgba(14, 124, 107, 0.25)',
         'inner-lg': 'inset 0 2px 10px 0 rgba(0, 0, 0, 0.1)',
         'soft': '0 2px 8px 0 rgba(0, 0, 0, 0.05)',
         'soft-lg': '0 4px 16px 0 rgba(0, 0, 0, 0.08)',

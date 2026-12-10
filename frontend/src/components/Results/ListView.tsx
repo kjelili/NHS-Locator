@@ -97,7 +97,7 @@ export default function ListView({ facilities, isLoading }: ListViewProps) {
       {isLoading && facilities.length > 0 && (
         <div className="mt-6 text-center">
           <div className="inline-flex items-center gap-2 text-sm text-slate-500">
-            <div className="w-4 h-4 border-2 border-nhs-blue border-t-transparent rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin" />
             Loading more...
           </div>
         </div>

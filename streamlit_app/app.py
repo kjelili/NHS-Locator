@@ -1,5 +1,5 @@
 """
-NHS Locator - Streamlit Application
+CareLocator UK - Streamlit Application
 AI-powered healthcare facility finder with enhanced features beyond Google Search
 """
 import streamlit as st
@@ -378,7 +378,7 @@ ACCESSIBILITY_FEATURES = {
 
 # Page configuration
 st.set_page_config(
-    page_title="NHS Locator",
+    page_title="CareLocator UK",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -1249,7 +1249,7 @@ def render_header():
     """Render the main header with enhanced features highlight"""
     st.markdown("""
     <div class="main-header">
-        <h1>🏥 NHS Locator</h1>
+        <h1>🏥 CareLocator UK</h1>
         <p style="margin-top: 0.5rem; opacity: 0.9;">Find healthcare facilities near you</p>
         <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
             <span style="background: rgba(255,255,255,0.2); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem;">
@@ -1672,7 +1672,7 @@ def main():
     
     # Main content
     if not st.session_state.location:
-        st.info("👋 Welcome to NHS Locator! Please select your location in the sidebar to get started.")
+        st.info("👋 Welcome to CareLocator UK! Please select your location in the sidebar to get started.")
         
         # Show example
         st.markdown("""

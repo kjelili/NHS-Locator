@@ -26,7 +26,7 @@ export default function EmergencyBanner({ compact = false }: EmergencyBannerProp
       label: 'NHS 111',
       description: 'Urgent but not emergency',
       icon: Heart,
-      color: 'bg-nhs-blue hover:bg-nhs-dark-blue',
+      color: 'bg-brand hover:bg-brand-dark',
       examples: ['Feeling unwell', 'Need advice', 'Not sure what to do', 'Mental health crisis'],
     },
     {
@@ -115,7 +115,7 @@ export default function EmergencyBanner({ compact = false }: EmergencyBannerProp
         </button>
         <button
           onClick={() => handleCall('111')}
-          className="flex-1 bg-nhs-blue hover:bg-nhs-dark-blue text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 bg-brand hover:bg-brand-dark text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
         >
           <Phone className="w-5 h-5" />
           <span>NHS 111</span>
@@ -177,16 +177,16 @@ export default function EmergencyBanner({ compact = false }: EmergencyBannerProp
                 href="https://111.nhs.uk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 bg-nhs-blue/5 hover:bg-nhs-blue/10 rounded-xl p-4 transition-colors"
+                className="flex items-center gap-3 bg-brand/5 hover:bg-brand/10 rounded-xl p-4 transition-colors"
               >
-                <div className="w-10 h-10 bg-nhs-blue/10 rounded-lg flex items-center justify-center">
-                  <Info className="w-5 h-5 text-nhs-blue" />
+                <div className="w-10 h-10 bg-brand/10 rounded-lg flex items-center justify-center">
+                  <Info className="w-5 h-5 text-brand" />
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-semibold text-nhs-blue">NHS 111 Online</h4>
+                  <h4 className="font-semibold text-brand">NHS 111 Online</h4>
                   <p className="text-sm text-slate-500">Get help online without waiting on the phone</p>
                 </div>
-                <svg className="w-5 h-5 text-nhs-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-5 h-5 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
               </a>

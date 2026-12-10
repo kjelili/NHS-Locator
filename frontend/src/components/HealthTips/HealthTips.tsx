@@ -30,7 +30,7 @@ const healthTips: HealthTip[] = [
       'Asylum seekers and refugees can also register',
     ],
     icon: Stethoscope,
-    color: '#005EB8',
+    color: '#0E7C6B',
     nhsLink: 'https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/',
     category: 'GP Services',
   },
@@ -82,7 +82,7 @@ const healthTips: HealthTip[] = [
       'Interpreters available for over 100 languages',
     ],
     icon: Clock,
-    color: '#005EB8',
+    color: '#0E7C6B',
     nhsLink: 'https://111.nhs.uk',
     category: 'Urgent Care',
   },
@@ -132,7 +132,7 @@ const healthTips: HealthTip[] = [
       'HC2 certificate provides free treatment if on low income',
     ],
     icon: Calendar,
-    color: '#41B6E6',
+    color: '#5CCFB4',
     nhsLink: 'https://www.nhs.uk/nhs-services/dentists/',
     category: 'Dental',
   },
@@ -209,7 +209,7 @@ export default function HealthTips({ searchTerm }: HealthTipsProps) {
     <div className="mt-6">
       <div className="flex items-center gap-2 mb-3">
         <Lightbulb className="w-4 h-4 text-amber-500" />
-        <h3 className="text-sm font-medium text-slate-700">NHS Health Tips</h3>
+        <h3 className="text-sm font-medium text-slate-700">Health Tips</h3>
       </div>
 
       <div className="space-y-2">
@@ -310,7 +310,7 @@ export default function HealthTips({ searchTerm }: HealthTipsProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-6 flex items-center justify-center gap-2 w-full py-3 
-                               bg-nhs-blue hover:bg-nhs-dark-blue text-white font-medium 
+                               bg-brand hover:bg-brand-dark text-white font-medium 
                                rounded-xl transition-colors"
                     >
                       <span>Learn More on NHS Website</span>
@@ -358,7 +358,7 @@ export function HealthTipsModal({ isOpen, onClose }: HealthTipsModalProps) {
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Lightbulb className="w-5 h-5 text-amber-500" />
-                <h2 className="font-semibold text-lg text-slate-800">NHS Health Tips</h2>
+                <h2 className="font-semibold text-lg text-slate-800">Health Tips</h2>
               </div>
               <button
                 onClick={onClose}
@@ -444,7 +444,7 @@ export function HealthTipsModal({ isOpen, onClose }: HealthTipsModalProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-6 flex items-center justify-center gap-2 w-full py-3 
-                                 bg-nhs-blue hover:bg-nhs-dark-blue text-white font-medium 
+                                 bg-brand hover:bg-brand-dark text-white font-medium 
                                  rounded-xl transition-colors"
                       >
                         <span>Learn More</span>

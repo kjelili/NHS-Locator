@@ -139,7 +139,7 @@ export default function RecentVisits({ isOpen, onClose }: RecentVisitsProps) {
             {/* Header */}
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <History className="w-5 h-5 text-nhs-blue" />
+                <History className="w-5 h-5 text-brand" />
                 <h2 className="font-semibold text-lg text-slate-800">Recent Visits</h2>
               </div>
               <div className="flex items-center gap-2">
@@ -183,7 +183,7 @@ export default function RecentVisits({ isOpen, onClose }: RecentVisitsProps) {
                           const typeInfo = FACILITY_TYPES[visit.facilityType] || {
                             icon: '🏥',
                             label: 'Healthcare',
-                            color: '#005EB8',
+                            color: '#0E7C6B',
                           };
 
                           return (
@@ -217,7 +217,7 @@ export default function RecentVisits({ isOpen, onClose }: RecentVisitsProps) {
                                     )}
                                   </div>
                                 </div>
-                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-nhs-blue transition-colors" />
+                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand transition-colors" />
                               </Link>
                               
                               {/* Delete button on hover */}

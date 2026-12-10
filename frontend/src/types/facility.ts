@@ -121,8 +121,8 @@ export interface FacilityListResponse {
 export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string; color: string; category: string }> = {
   // Primary Care
   pharmacy: { label: 'Pharmacy', icon: '💊', color: '#007F3B', category: 'Primary Care' },
-  gp_surgery: { label: 'GP Surgery', icon: '🩺', color: '#005EB8', category: 'Primary Care' },
-  dental: { label: 'Dental Practice', icon: '🦷', color: '#41B6E6', category: 'Primary Care' },
+  gp_surgery: { label: 'GP Surgery', icon: '🩺', color: '#0E7C6B', category: 'Primary Care' },
+  dental: { label: 'Dental Practice', icon: '🦷', color: '#5CCFB4', category: 'Primary Care' },
   optician: { label: 'Optician', icon: '👓', color: '#00A499', category: 'Primary Care' },
   
   // Urgent & Emergency Care
@@ -130,9 +130,9 @@ export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string;
   a_and_e: { label: 'A&E Department', icon: '🚨', color: '#DA291C', category: 'Urgent & Emergency' },
   urgent_treatment_centre: { label: 'Urgent Treatment Centre', icon: '⚡', color: '#DA291C', category: 'Urgent & Emergency' },
   minor_injuries: { label: 'Minor Injuries Unit', icon: '🩹', color: '#ED8B00', category: 'Urgent & Emergency' },
-  walk_in_centre: { label: 'Walk-in Centre', icon: '🚶', color: '#0072CE', category: 'Urgent & Emergency' },
+  walk_in_centre: { label: 'Walk-in Centre', icon: '🚶', color: '#12A189', category: 'Urgent & Emergency' },
   urgent_care: { label: 'Urgent Care', icon: '🚑', color: '#DA291C', category: 'Urgent & Emergency' },
-  nhs_111: { label: 'NHS 111', icon: '📞', color: '#005EB8', category: 'Urgent & Emergency' },
+  nhs_111: { label: 'NHS 111', icon: '📞', color: '#0E7C6B', category: 'Urgent & Emergency' },
   
   // Mental Health Services
   mental_health: { label: 'Mental Health', icon: '🧠', color: '#AE2573', category: 'Mental Health' },
@@ -142,7 +142,7 @@ export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string;
   // Support Services
   blood_donation: { label: 'Blood Donation', icon: '🩸', color: '#DA291C', category: 'Support Services' },
   ambulance_station: { label: 'Ambulance Station', icon: '🚑', color: '#007F3B', category: 'Support Services' },
-  laboratory: { label: 'Laboratory', icon: '🔬', color: '#41B6E6', category: 'Support Services' },
+  laboratory: { label: 'Laboratory', icon: '🔬', color: '#5CCFB4', category: 'Support Services' },
   
   // Care Services
   care_home: { label: 'Care Home', icon: '🏠', color: '#00A499', category: 'Care Services' },
@@ -154,7 +154,7 @@ export const SERVICE_CATEGORIES = {
   'Primary Care': {
     label: 'Primary Care',
     description: 'GP, Pharmacy, Dental & Optician',
-    color: '#005EB8',
+    color: '#0E7C6B',
     icon: '🩺',
   },
   'Urgent & Emergency': {

@@ -66,7 +66,7 @@ export default function FacilityDetailsPage() {
       <div className="min-h-screen bg-slate-50">
         <Header showBack title="Loading..." />
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-10 h-10 text-nhs-blue animate-spin" />
+          <Loader2 className="w-10 h-10 text-brand animate-spin" />
         </div>
       </div>
     );
@@ -284,7 +284,7 @@ export default function FacilityDetailsPage() {
             {facility.phone && (
               <div className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-slate-400" />
-                <a href={`tel:${facility.phone}`} className="text-nhs-blue hover:underline">
+                <a href={`tel:${facility.phone}`} className="text-brand hover:underline">
                   {facility.phone}
                 </a>
               </div>
@@ -298,7 +298,7 @@ export default function FacilityDetailsPage() {
                   href={safeExternalUrl(facility.website)} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-nhs-blue hover:underline flex items-center gap-1"
+                  className="text-brand hover:underline flex items-center gap-1"
                 >
                   Visit Website
                   <ExternalLink className="w-4 h-4" />
@@ -356,9 +356,9 @@ export default function FacilityDetailsPage() {
                 return (
                   <div 
                     key={day}
-                    className={`flex justify-between py-2 px-3 rounded-lg ${isToday ? 'bg-nhs-blue/5' : ''}`}
+                    className={`flex justify-between py-2 px-3 rounded-lg ${isToday ? 'bg-brand/5' : ''}`}
                   >
-                    <span className={`capitalize ${isToday ? 'font-semibold text-nhs-blue' : 'text-slate-600'}`}>
+                    <span className={`capitalize ${isToday ? 'font-semibold text-brand' : 'text-slate-600'}`}>
                       {day}
                     </span>
                     <span className={isToday ? 'font-medium text-slate-800' : 'text-slate-700'}>
@@ -385,7 +385,7 @@ export default function FacilityDetailsPage() {
               {facility.services.map((service) => (
                 <span
                   key={service.id}
-                  className="bg-nhs-blue/10 text-nhs-blue px-3 py-1.5 rounded-lg text-sm"
+                  className="bg-brand/10 text-brand px-3 py-1.5 rounded-lg text-sm"
                 >
                   {service.name}
                 </span>
