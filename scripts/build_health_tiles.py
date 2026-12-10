@@ -36,14 +36,15 @@ KEEP_TAGS = {
 AMENITIES = {"pharmacy", "doctors", "dentist", "optician", "hospital", "clinic",
              "ambulance_station", "nursing_home", "social_facility"}
 SHOPS = {"optician", "chemist"}
-EMERGENCY = {"yes", "ambulance_station"}
 
 
 def wanted(tags: dict) -> bool:
     return (
         tags.get("amenity") in AMENITIES
         or tags.get("shop") in SHOPS
-        or tags.get("emergency") in EMERGENCY
+        or tags.get("emergency") == "ambulance_station"
+        # emergency=yes on its own is also used for roads ("emergency access"):
+        # it only marks a health service on something that's already one.
         or "healthcare" in tags
     )
 

@@ -19,6 +19,8 @@ def test_build_writes_overpass_style_tiles():
         feature("a20", {"type": "Polygon", "coordinates": [[[-1.60, 54.97], [-1.59, 54.97], [-1.59, 54.98], [-1.60, 54.98], [-1.60, 54.97]]]},
                 amenity="hospital", name="Test Hospital"),
         feature("n2", {"type": "Point", "coordinates": [-1.61, 54.97]}, amenity="bench"),  # not health
+        feature("w9", {"type": "LineString", "coordinates": [[-1.61, 54.97], [-1.62, 54.97]]},
+                emergency="yes", name="Mare Street"),  # emergency-access road, not A&E
         feature("n1", {"type": "Point", "coordinates": [-1.6131, 54.9707]}, amenity="pharmacy"),  # duplicate
     ]
     with tempfile.TemporaryDirectory() as tmp:

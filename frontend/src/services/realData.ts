@@ -1137,7 +1137,7 @@ function generateFacilityId(name: string, lat: number, lon: number): string {
  * Map OpenStreetMap amenity types to our facility types
  * Uses comprehensive tag checking to correctly classify facilities
  */
-function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
+export function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   const amenity = (tags.amenity || '').toLowerCase();
   const healthcare = (tags.healthcare || '').toLowerCase();
   const shop = (tags.shop || '').toLowerCase();
@@ -1171,7 +1171,10 @@ function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   // === URGENT & EMERGENCY CARE ===
   
   // A&E Department - Accident and Emergency
-  if (emergency === 'yes' || name.includes('a&e') || name.includes('accident and emergency') ||
+  // emergency=yes alone is NOT an A&E: it's also used on roads and paths
+  // ("emergency access"). Only hospitals/clinics tagged emergency=yes count.
+  const isHealthPlace = amenity === 'hospital' || amenity === 'clinic' || healthcare === 'hospital' || healthcare === 'clinic';
+  if ((emergency === 'yes' && isHealthPlace) || name.includes('a&e') || name.includes('accident and emergency') ||
       name.includes('emergency department') || name.includes('casualty')) {
     return 'a_and_e';
   }
@@ -1184,12 +1187,12 @@ function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   
   // Urgent Treatment Centre (UTC)
   if (name.includes('urgent treatment centre') || name.includes('urgent treatment center') ||
-      name.includes('utc') || healthcare === 'urgent_treatment_centre') {
+      /\butc\b/.test(name) || healthcare === 'urgent_treatment_centre') {
     return 'urgent_treatment_centre';
   }
   
   // Minor Injuries Unit (MIU)
-  if (name.includes('minor injuries') || name.includes('miu') ||
+  if (name.includes('minor injuries') || name.includes('minor injury') || /\bmiu\b/.test(name) ||
       healthcare === 'minor_injuries') {
     return 'minor_injuries';
   }
@@ -1228,7 +1231,8 @@ function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   if (healthcare === 'psychotherapist' || healthcare === 'counselling' ||
       speciality.includes('mental') || speciality.includes('psychology') ||
       name.includes('mental health') || name.includes('counselling') ||
-      name.includes('therapy') || name.includes('wellbeing')) {
+      // not plain "therapy": that matched physiotherapy, speech and occupational therapy
+      name.includes('psychotherap') || name.includes('talking therap')) {
     return 'mental_health';
   }
 
@@ -1284,9 +1288,10 @@ function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
     return 'gp_surgery';
   }
   
-  // General clinic
+  // General clinic (physio, sexual health, private clinics...). Not a walk-in
+  // centre: labelling these as urgent walk-in services would mislead people.
   if (amenity === 'clinic' || healthcare === 'clinic') {
-    return 'walk_in_centre';
+    return 'clinic';
   }
 
   // Default to GP surgery for unclassified healthcare facilities
@@ -1387,6 +1392,16 @@ function parseOpeningHours(openingHours?: string): boolean | undefined {
   return isOpenAt(openingHours);
 }
 
+
+/** Searching for a group type also returns its member types. */
+const TYPE_GROUPS: Partial<Record<string, string[]>> = {
+  urgent_care: ['urgent_care', 'urgent_treatment_centre', 'minor_injuries', 'walk_in_centre'],
+};
+
+function matchesType(type: string, requested: string): boolean {
+  return type === requested || Boolean(TYPE_GROUPS[requested]?.includes(type));
+}
+
 /**
  * Build Overpass API query for healthcare facilities
  * Uses a simple, reliable approach - fetch ALL healthcare and filter in code
@@ -1415,8 +1430,8 @@ function buildOverpassQuery(lat: number, lon: number, radiusMeters: number, _fac
     `way["amenity"="hospital"](around:${radiusMeters},${lat},${lon});` +
     `node["amenity"="clinic"](around:${radiusMeters},${lat},${lon});` +
     `way["amenity"="clinic"](around:${radiusMeters},${lat},${lon});` +
-    `node["emergency"~"^(yes|ambulance_station)$"](around:${radiusMeters},${lat},${lon});` +
-    `way["emergency"~"^(yes|ambulance_station)$"](around:${radiusMeters},${lat},${lon});` +
+    `node["emergency"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
+    `way["emergency"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
     // Support Services
     `node["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
     `way["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
@@ -1471,6 +1486,7 @@ function parseOverpassResponse(
     'care_home': 'Care Home',
     'nursing_home': 'Nursing Home',
     'walk_in_centre': 'Walk-in Centre',
+    'clinic': 'Clinic',
     'urgent_care': 'Urgent Care',
   };
 
@@ -1482,6 +1498,9 @@ function parseOverpassResponse(
     const lon = element.lon || element.center?.lon;
     
     if (!lat || !lon) continue;
+
+    // Skip things that aren't health services (e.g. roads tagged emergency=yes)
+    if (!tags.amenity && !tags.healthcare && !tags.shop && tags.emergency !== 'ambulance_station') continue;
 
     const facilityType = mapOSMTypeToFacilityType(tags);
     
@@ -1691,7 +1710,7 @@ class RealDataService {
       
       // Filter by facility type if specified
       if (facilityType) {
-        facilities = facilities.filter(f => f.type === facilityType);
+        facilities = facilities.filter(f => matchesType(f.type, facilityType));
         console.log(`🔍 Filtered to ${facilities.length} ${facilityType} facilities`);
       }
       
@@ -1826,7 +1845,7 @@ class RealDataService {
       // Filter by facility type if specified
       if (facilityType) {
         const beforeCount = facilities.length;
-        facilities = facilities.filter(f => f.type === facilityType);
+        facilities = facilities.filter(f => matchesType(f.type, facilityType));
         console.log(`🔍 Filtered from ${beforeCount} to ${facilities.length} ${facilityType} facilities`);
       }
 

@@ -19,6 +19,9 @@ Find health services near a UK postcode: pharmacies, GP surgeries, dentists, hos
 - **List and map views** (the map needs a Google Maps key; without one, a simple list-style fallback is shown).
 - **Facility details** with real opening hours, directions, website and sharing/printing.
 - **Favourites, recent visits, notes and side-by-side compare**, stored in the browser.
+- **Pharmacy First checker.** Pick a condition and age to see whether a pharmacy in England can treat it without a GP appointment (the 7 core conditions plus the 6 prescribing-pharmacy conditions added in October 2026). Rules live in `frontend/src/data/pharmacyFirst.ts`, with source and date; review them when NHS England changes the service.
+- **A&E alternatives.** An A&E search shows a 999 card first, plus a one-tap switch to urgent treatment centres, minor injuries units and walk-in centres, with NHS 111 guidance.
+- **NHS dentists.** Dentist searches link to the NHS website's availability check. Showing which practices are taking new NHS patients needs NHS England's Directory of Healthcare Services API (planned).
 - **Symptom checker and health tips** that signpost to the right service. They are not medical advice.
 - **Emergency banner** with 999 and NHS 111 on every page.
 - **Installable** as a web app (service worker and manifest).
@@ -45,6 +48,7 @@ Other data is fetched from the browser as needed:
 **Known limits**
 - OpenStreetMap is community-edited, so some listings are out of date or missing hours.
 - No free source gives phone numbers for dental practices; without a Google key most dentists show **Find number**.
+- Few urgent treatment centres are named as such in OpenStreetMap, so the A&E alternatives list is incomplete; the app points people to NHS 111.
 - The app does not yet know which dentists or GPs are accepting new NHS patients. That needs NHS England's Directory of Healthcare Services API (see [Backend](#backend-optional-not-used-by-the-live-site)).
 
 ## Quick start

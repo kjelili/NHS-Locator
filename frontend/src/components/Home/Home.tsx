@@ -9,6 +9,8 @@ import Header from '../common/Header';
 import SearchBar from '../Search/SearchBar';
 import VoiceSearch from '../Search/VoiceSearch';
 import QuickActions from '../Search/QuickActions';
+import ServiceGuidance from '../Guidance/ServiceGuidance';
+import PharmacyFirstChecker from '../Guidance/PharmacyFirstChecker';
 import PostcodeSearch from '../Search/PostcodeSearch';
 import EmergencyBanner from '../common/EmergencyBanner';
 import SymptomChecker from '../SymptomChecker/SymptomChecker';
@@ -25,6 +27,13 @@ export default function Home() {
   const routerLocation = useRouterLocation();
   const navigate = useNavigate();
   const ranWelcomeSearch = useRef(false);
+  // Services in the current search, for the guidance panels above results
+  const [activeServices, setActiveServices] = useState<string[]>([]);
+  const [showPharmacyFirst, setShowPharmacyFirst] = useState(false);
+  const runQuickSearch = (type: string, radiusKm?: number) => {
+    setActiveServices([type]);
+    return quickSearch(type, radiusKm);
+  };
   const [showFilters, setShowFilters] = useState(false);
   const [showPostcodeSearch, setShowPostcodeSearch] = useState(false);
   const [showSymptomChecker, setShowSymptomChecker] = useState(false);
@@ -32,6 +41,7 @@ export default function Home() {
 
   // Clear all results and start fresh
   const handleNewSearch = () => {
+    setActiveServices([]);
     clearResults();
     setSearchResults([]);
   };
@@ -75,6 +85,7 @@ export default function Home() {
     const services = (routerLocation.state as { services?: string[] } | null)?.services;
     if (!services?.length || ranWelcomeSearch.current) return;
     ranWelcomeSearch.current = true;
+    setActiveServices(services);
     multiSearch(services);
     // Clear the state so a refresh or back-navigation doesn't search again
     navigate(routerLocation.pathname, { replace: true, state: null });
@@ -222,7 +233,16 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <QuickActions onQuickSearch={quickSearch} isLoading={isSearching} />
+                <QuickActions onQuickSearch={runQuickSearch} isLoading={isSearching} />
+                <div className="mt-4 flex justify-center">
+                  <button
+                    onClick={() => setShowPharmacyFirst(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/20
+                             px-4 py-2 text-sm font-medium text-white transition-all"
+                  >
+                    Can a pharmacy treat you? Check Pharmacy First
+                  </button>
+                </div>
               </motion.div>
 
               {/* New Search Button - Shows when results exist */}
@@ -269,6 +289,23 @@ export default function Home() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Service guidance: 999 / urgent care / Pharmacy First / NHS dentists */}
+        {activeServices.length > 0 && (
+          <div className="max-w-3xl mx-auto px-4 pt-4">
+            <ServiceGuidance
+              services={activeServices}
+              onSearch={(t) => { runQuickSearch(t); }}
+              onOpenPharmacyFirst={() => setShowPharmacyFirst(true)}
+            />
+          </div>
+        )}
+
+        <PharmacyFirstChecker
+          open={showPharmacyFirst}
+          onClose={() => setShowPharmacyFirst(false)}
+          onFindPharmacies={() => { runQuickSearch('pharmacy'); }}
+        />
 
         {/* Results Section */}
         <AnimatePresence mode="wait">
