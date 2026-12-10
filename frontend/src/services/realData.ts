@@ -10,6 +10,7 @@
 
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
+import { searchSnapshot } from './healthSnapshot';
 import { Facility, FacilityDetails, FacilityType } from '../types/facility';
 import { SearchResponse, AutocompleteResponse, AutocompleteResult } from '../types/search';
 
@@ -28,7 +29,7 @@ const searchCache = new Map<string, { data: Facility[]; timestamp: number }>();
 const phoneCache = new Map<string, string | null>(); // Cache phone lookups
 const addressCache = new Map<string, { address?: string; city?: string; postcode?: string } | null>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-const MAX_RETRIES = 3;
+const MAX_RETRIES = 2; // per server, live fallback only
 
 /**
  * Reverse geocode coordinates to get address
@@ -1737,11 +1738,18 @@ class RealDataService {
     try {
       console.log('📍 Searching real facilities near:', latitude.toFixed(6), longitude.toFixed(6), 'radius:', radiusKm, 'km');
       
-      // Try multiple Overpass servers with retry logic
       let data: any = null;
       let lastError: Error | null = null;
-      
-      for (let serverIndex = 0; serverIndex < OVERPASS_SERVERS.length; serverIndex++) {
+
+      // 1) Daily UK snapshot: fast and doesn't depend on public servers
+      const snapshot = await searchSnapshot(latitude, longitude, radiusKm);
+      if (snapshot) {
+        data = { elements: snapshot.elements };
+        console.log(`⚡ Snapshot (${snapshot.generatedAt}) returned`, snapshot.elements.length, 'elements');
+      }
+
+      // 2) Live Overpass servers, only if the snapshot couldn't answer
+      for (let serverIndex = 0; !data && serverIndex < OVERPASS_SERVERS.length; serverIndex++) {
         const server = OVERPASS_SERVERS[serverIndex];
         
         for (let retry = 0; retry < MAX_RETRIES; retry++) {
@@ -1749,7 +1757,7 @@ class RealDataService {
             console.log(`🌐 Trying ${server.split('/')[2]} (attempt ${retry + 1}/${MAX_RETRIES})...`);
             
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+            const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
             
             const response = await fetch(server, {
               method: 'POST',
@@ -1762,7 +1770,11 @@ class RealDataService {
             
             clearTimeout(timeoutId);
 
-            if (response.ok) {
+            if (response.ok && !(response.headers.get('content-type') || '').includes('json')) {
+              console.log(`⚠️ ${server.split('/')[2]} returned a non-JSON error page`);
+              lastError = new Error('Overpass returned non-JSON');
+              break; // try next server
+            } else if (response.ok) {
               data = await response.json();
               console.log(`✅ ${server.split('/')[2]} returned`, data.elements?.length || 0, 'elements');
               break;

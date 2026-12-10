@@ -1,0 +1,63 @@
+name: Health data snapshot
+
+# Builds the UK health-locations snapshot the app searches (frontend/public/health-data).
+# Runs daily; commits only when the data changed, which triggers a Vercel deploy.
+on:
+  schedule:
+    - cron: "17 3 * * *"   # 03:17 UTC daily
+  workflow_dispatch: {}     # "Run workflow" button for a manual refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install osmium
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+
+      - name: Download UK extract (Geofabrik, ~2 GB)
+        run: |
+          curl -fL --retry 3 --retry-delay 30 -o uk.osm.pbf \
+            https://download.geofabrik.de/europe/united-kingdom-latest.osm.pbf
+          ls -lh uk.osm.pbf
+
+      - name: Filter health locations
+        run: |
+          osmium tags-filter uk.osm.pbf \
+            nwr/amenity=pharmacy,doctors,dentist,optician,hospital,clinic,ambulance_station,nursing_home,social_facility \
+            nwr/shop=optician,chemist \
+            nwr/emergency=yes,ambulance_station \
+            nwr/healthcare \
+            -o health.osm.pbf -O
+          osmium export health.osm.pbf -f geojsonseq --add-unique-id=type_id \
+            --geometry-types=point,linestring,polygon -o health.geojsonseq -O
+
+      - name: Build tiles
+        run: |
+          python3 scripts/build_health_tiles.py health.geojsonseq /tmp/health-data
+          rm -rf frontend/public/health-data
+          mkdir -p frontend/public
+          cp -r /tmp/health-data frontend/public/health-data
+          du -sh frontend/public/health-data
+
+      - name: Commit if changed
+        run: |
+          git config user.name "health-data-bot"
+          git config user.email "health-data-bot@users.noreply.github.com"
+          git add frontend/public/health-data
+          # index.json always has a new timestamp; only commit when tiles changed
+          if git diff --cached --quiet -- frontend/public/health-data/tiles; then
+            echo "No facility changes"; exit 0
+          fi
+          git commit -m "Update UK health data snapshot"
+          git pull --rebase
+          git push
