@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-10T15:37:15Z",
+ "generated_at": "2026-12-10T17:01:06Z",
  "source": "OpenStreetMap contributors (ODbL), via Geofabrik united-kingdom extract",
  "tile_lat": 0.2,
  "tile_lon": 0.3,
- "count": 54640,
+ "count": 51760,
  "tiles": [
   "249_-18",
   "249_-22",
@@ -535,7 +535,6 @@
   "283_-19",
   "283_-20",
   "283_-21",
-  "283_-8",
   "283_-9",
   "284_-17",
   "284_-18",
