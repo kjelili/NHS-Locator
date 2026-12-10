@@ -16,8 +16,8 @@ import { realDataService } from '../../services/realData';
 const features = [
   {
     icon: Search,
-    title: 'Smart Search',
-    description: 'AI-powered natural language search finds exactly what you need',
+    title: 'One Search, Many Services',
+    description: 'Pick pharmacies, GPs, dentists and more, and see them together, nearest first',
     gradient: 'from-teal-500 to-emerald-500',
   },
   {
@@ -368,7 +368,7 @@ export default function Welcome() {
                     <span className="text-brand"> one search away</span>
                   </h2>
                   <p className="mt-3 sm:mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-                    Our intelligent search understands what you're looking for and finds the best matches nearby.
+                    Enter a postcode, pick the services you need, and see what's around you.
                   </p>
                 </motion.div>
 

@@ -25,11 +25,18 @@ Find health services near a UK postcode: pharmacies, GP surgeries, dentists, hos
 
 ## Where the data comes from
 
-The live site needs no backend: the browser calls these services directly.
+The live site needs no backend.
+
+**Facility search** uses a daily snapshot of UK health locations, built from the OpenStreetMap UK extract by `.github/workflows/health-data.yml` and served with the site from `frontend/public/health-data/` in ~20 km tiles. A search loads only the tiles around the postcode, so results arrive in seconds without depending on public servers. If the snapshot is missing, older than 21 days or the location is outside the UK, the app falls back to the live Overpass API.
+
+- The workflow runs daily at 03:17 UTC and commits only when facilities changed, which triggers a Vercel deploy.
+- To build the first snapshot (or refresh now): GitHub → **Actions → Health data snapshot → Run workflow**.
+
+Other data is fetched from the browser as needed:
 
 | Source | Used for | Key needed |
 | --- | --- | --- |
-| [OpenStreetMap](https://www.openstreetmap.org) via the Overpass API | Facilities, locations, opening hours, some phone numbers | No |
+| [OpenStreetMap](https://www.openstreetmap.org) (daily snapshot; Overpass API as fallback) | Facilities, locations, opening hours, some phone numbers | No |
 | [postcodes.io](https://postcodes.io) | Postcode to location | No |
 | [Nominatim](https://nominatim.org) | Addresses for facilities missing one | No |
 | [NHS Organisation Data Service (ODS)](https://digital.nhs.uk/services/organisation-data-service) | Names and phone numbers for pharmacies and GPs | No |
@@ -72,7 +79,7 @@ npm run typecheck
 npm test
 ```
 
-CI runs these, the production build and the backend tests on every push and pull request (`.github/workflows/ci.yml`).
+CI runs these, the production build, the backend tests and the snapshot-builder tests on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Deployment (Vercel)
 
@@ -99,7 +106,9 @@ NHS-Locator/   (repository name unchanged)
 │   │   ├── utils/          openingHours.ts, url.ts (with tests)
 │   │   └── types/
 │   ├── public/             logo, manifest, service worker, robots.txt, sitemap.xml
+│   │   └── health-data/    daily facility snapshot (generated; don't edit by hand)
 │   └── BUILD.md            Detailed frontend build notes
+├── scripts/                build_health_tiles.py (snapshot builder) + tests
 ├── backend/                Optional FastAPI API (not used by the live site)
 ├── streamlit_app/          Earlier Streamlit prototype (not deployed)
 ├── .github/workflows/      CI
