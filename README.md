@@ -1,10 +1,10 @@
-# CareLocator UK
+# MyCareLocator
 
 Find health services near a UK postcode: pharmacies, GP surgeries, dentists, hospitals, walk-in centres, urgent care, opticians and mental health services. Each result shows whether it is open now, its opening hours, phone number and directions.
 
-**Live site:** [mycarelocator.com](https://mycarelocator.com)
+**Live site:** [www.mycarelocator.com](https://www.mycarelocator.com)
 
-> CareLocator UK is an independent service. It is not part of, run by or endorsed by the NHS; it helps people find NHS and other care services near them. In an emergency call **999**; for urgent advice call **111** or use [111.nhs.uk](https://111.nhs.uk).
+> MyCareLocator is an independent service. It is not part of, run by or endorsed by the NHS; it helps people find NHS and other care services near them. In an emergency call **999**; for urgent advice call **111** or use [111.nhs.uk](https://111.nhs.uk).
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?logo=typescript)

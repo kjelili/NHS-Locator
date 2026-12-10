@@ -1,5 +1,5 @@
 """
-Facility data models for CareLocator UK
+Facility data models for MyCareLocator
 """
 from pydantic import BaseModel, Field
 from typing import Optional, List

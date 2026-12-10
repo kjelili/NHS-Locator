@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mycarelocator.com/sitemap.xml
+Sitemap: https://www.mycarelocator.com/sitemap.xml

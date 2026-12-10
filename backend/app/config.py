@@ -1,5 +1,5 @@
 """
-Configuration settings for CareLocator UK Backend
+Configuration settings for MyCareLocator Backend
 """
 from pydantic_settings import BaseSettings
 from functools import lru_cache
@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables"""
     
     # App settings
-    app_name: str = "CareLocator UK API"
+    app_name: str = "MyCareLocator API"
     debug: bool = False
     api_prefix: str = "/api"
     

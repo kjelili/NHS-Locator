@@ -253,7 +253,7 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
               {/* App Info */}
               <section className="pt-4 border-t border-slate-200">
                 <p className="text-sm text-slate-400 text-center">
-                  CareLocator UK v1.1.0
+                  MyCareLocator v1.1.0
                   <br />
                   Independent service, not affiliated with the NHS
                 </p>

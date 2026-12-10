@@ -1,4 +1,4 @@
-// Type exports for CareLocator UK
+// Type exports for MyCareLocator
 
 export type {
   FacilityType,

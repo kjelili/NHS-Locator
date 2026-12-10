@@ -1,6 +1,6 @@
-# CareLocator UK - Frontend Build Documentation
+# MyCareLocator - Frontend Build Documentation
 
-This document provides a comprehensive guide to building, running, and deploying the CareLocator UK frontend application.
+This document provides a comprehensive guide to building, running, and deploying the MyCareLocator frontend application.
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@ This document provides a comprehensive guide to building, running, and deploying
 
 ## Overview
 
-CareLocator UK is a modern, responsive web application built with:
+MyCareLocator is a modern, responsive web application built with:
 
 - **React 18** - UI library
 - **TypeScript** - Type safety

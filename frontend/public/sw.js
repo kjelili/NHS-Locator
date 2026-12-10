@@ -137,7 +137,7 @@ self.addEventListener('push', (event) => {
   const data = event.data.json();
   
   const options = {
-    body: data.body || 'New notification from CareLocator UK',
+    body: data.body || 'New notification from MyCareLocator',
     icon: '/logo.svg',
     badge: '/logo.svg',
     vibrate: [100, 50, 100],
@@ -151,7 +151,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'CareLocator UK', options)
+    self.registration.showNotification(data.title || 'MyCareLocator', options)
   );
 });
 
