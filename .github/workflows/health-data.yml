@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 3 * * *"   # 03:17 UTC daily
   workflow_dispatch: {}     # "Run workflow" button for a manual refresh
+  push:                     # rebuild whenever the pipeline itself changes
+    branches: [main]
+    paths:
+      - .github/workflows/health-data.yml
+      - scripts/build_health_tiles.py
 
 permissions:
   contents: write
