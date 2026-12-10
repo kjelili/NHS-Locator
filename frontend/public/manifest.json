@@ -1,6 +1,6 @@
 {
-  "name": "CareLocator UK",
-  "short_name": "CareLocator",
+  "name": "MyCareLocator",
+  "short_name": "MyCareLocator",
   "description": "Find pharmacies, GPs, dentists, hospitals and other care services near any UK postcode",
   "start_url": "/",
   "display": "standalone",

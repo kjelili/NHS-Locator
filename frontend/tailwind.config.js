@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // CareLocator brand: teal-greens
+        // MyCareLocator brand: teal-greens
         'brand': '#0E7C6B',        // primary (logo tile)
         'brand-dark': '#0B4F46',   // headings, pressed states
         'brand-bright': '#12A189', // hover, accents

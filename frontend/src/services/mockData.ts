@@ -1,5 +1,5 @@
 /**
- * CareLocator UK - Mock Data Service
+ * MyCareLocator - Mock Data Service
  * Provides realistic demo data for standalone operation without backend
  */
 

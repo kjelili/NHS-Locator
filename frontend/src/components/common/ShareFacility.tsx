@@ -67,7 +67,7 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
       <!DOCTYPE html>
       <html>
       <head>
-        <title>${esc(facility.name)} - CareLocator UK</title>
+        <title>${esc(facility.name)} - MyCareLocator</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
           h1 { color: #0E7C6B; margin-bottom: 5px; }
@@ -105,7 +105,7 @@ export default function ShareFacility({ facility, onClose }: ShareFacilityProps)
         ` : ''}
         
         <div class="footer">
-          Printed from CareLocator UK - ${new Date().toLocaleDateString('en-GB')}
+          Printed from MyCareLocator - ${new Date().toLocaleDateString('en-GB')}
           <br>Find more care services at ${esc(window.location.origin)}
         </div>
       </body>
