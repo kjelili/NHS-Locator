@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":1336651374,"tags":{"amenity":"pharmacy","name":"Muirkirk Pharmacy"},"center":{"lat":55.52243,"lon":-4.06594}}]}
+{"elements":[{"type":"node","id":13181376519,"tags":{"defibrillator:location":"On wall just left of door entrance to Muirkirk Golf Club.","emergency":"defibrillator","indoor":"no"},"lat":55.51398,"lon":-4.06766},{"type":"way","id":1336651374,"tags":{"amenity":"pharmacy","name":"Muirkirk Pharmacy"},"center":{"lat":55.52243,"lon":-4.06594}}]}

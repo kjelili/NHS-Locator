@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":171881240,"tags":{"amenity":"doctors","healthcare":"doctor","name":"Iona Primary Care Centre"},"center":{"lat":56.33131,"lon":-6.39492}}]}
+{"elements":[{"type":"node","id":11187621324,"tags":{"defibrillator:location":"On outside wall of The Ferry Shop","emergency":"defibrillator","indoor":"no"},"lat":56.325,"lon":-6.36626},{"type":"way","id":171881240,"tags":{"amenity":"doctors","healthcare":"doctor","name":"Iona Primary Care Centre"},"center":{"lat":56.33131,"lon":-6.39492}}]}

@@ -1,1 +1,1 @@
-{"elements":[{"type":"node","id":835891868,"tags":{"amenity":"doctors","name":"Gigha Surgery"},"lat":55.67263,"lon":-5.74209}]}
+{"elements":[{"type":"node","id":835891868,"tags":{"amenity":"doctors","name":"Gigha Surgery"},"lat":55.67263,"lon":-5.74209},{"type":"node","id":9693565512,"tags":{"defibrillator:location":"outside Ardminish Stores - next to post box","emergency":"defibrillator","indoor":"no"},"lat":55.67653,"lon":-5.74108}]}

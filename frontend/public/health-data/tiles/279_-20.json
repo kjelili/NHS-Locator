@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":165330398,"tags":{"amenity":"doctors","name":"Jura Medical Practice","website":"http://www.isleofjura.co.uk/Jura_Doctor/Home.html"},"center":{"lat":55.845,"lon":-5.94754}}]}
+{"elements":[{"type":"node","id":12044625345,"tags":{"emergency":"defibrillator"},"lat":55.9742,"lon":-5.83747},{"type":"way","id":165330398,"tags":{"amenity":"doctors","name":"Jura Medical Practice","website":"http://www.isleofjura.co.uk/Jura_Doctor/Home.html"},"center":{"lat":55.845,"lon":-5.94754}}]}

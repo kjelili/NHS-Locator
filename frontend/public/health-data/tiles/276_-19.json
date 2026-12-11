@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":368185596,"tags":{"amenity":"doctors","healthcare":"doctor","name":"Southend Surgery"},"center":{"lat":55.31537,"lon":-5.63999}}]}
+{"elements":[{"type":"node","id":11396858718,"tags":{"access":"yes","defibrillator:location":"outside Dunaverty Hall","emergency":"defibrillator","indoor":"no"},"lat":55.31583,"lon":-5.63924},{"type":"way","id":368185596,"tags":{"amenity":"doctors","healthcare":"doctor","name":"Southend Surgery"},"center":{"lat":55.31537,"lon":-5.63999}}]}
