@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MapPin, Search, Heart, Shield, ChevronRight, Loader2, 
   Pill, Stethoscope, Clock, Navigation, Sparkles, CheckCircle,
-  Building2, Users, Zap, Smile, Eye, Brain, Check
+  Building2, Users, Zap, Smile, Eye, Brain, Check, HeartPulse
 } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
 import { useLocation } from '../../hooks/useLocation';
@@ -40,13 +40,6 @@ const features = [
   },
 ];
 
-// Stats for credibility
-const stats = [
-  { value: '8', label: 'Service types' },
-  { value: 'UK-wide', label: 'Coverage' },
-  { value: '100%', label: 'Free to Use' },
-];
-
 // Service types the user can pick; `type` is passed to the search
 const serviceTypes = [
   { type: 'pharmacy', icon: Pill, label: 'Pharmacies', color: 'bg-emerald-50 text-emerald-700' },
@@ -57,6 +50,14 @@ const serviceTypes = [
   { type: 'urgent_care', icon: Zap, label: 'Urgent Care', color: 'bg-red-50 text-red-700' },
   { type: 'optician', icon: Eye, label: 'Opticians', color: 'bg-indigo-50 text-indigo-700' },
   { type: 'mental_health', icon: Brain, label: 'Mental Health', color: 'bg-pink-50 text-pink-700' },
+  { type: 'defibrillator', icon: HeartPulse, label: 'Defibrillators', color: 'bg-rose-50 text-rose-700' },
+];
+
+// Stats for credibility
+const stats = [
+  { value: String(serviceTypes.length), label: 'Service types' },
+  { value: 'UK-wide', label: 'Coverage' },
+  { value: '100%', label: 'Free to Use' },
 ];
 
 const UK_POSTCODE = /^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$/i;

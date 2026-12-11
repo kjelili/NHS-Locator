@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapOSMTypeToFacilityType } from './realData';
+import { mapOSMTypeToFacilityType, splitDefibrillators } from './realData';
 
 describe('mapOSMTypeToFacilityType', () => {
   it('treats only hospitals/clinics with emergency=yes as A&E', () => {
@@ -26,5 +26,30 @@ describe('mental health', () => {
   it('does not treat physiotherapy as mental health', () => {
     expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Jesmond Physiotherapy' })).not.toBe('mental_health');
     expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Talking Therapies Newcastle' })).toBe('mental_health');
+  });
+});
+
+describe('defibrillators', () => {
+  it('classifies a standalone emergency=defibrillator', () => {
+    expect(mapOSMTypeToFacilityType({ emergency: 'defibrillator' })).toBe('defibrillator');
+  });
+  it('does not treat a pharmacy without one as a defibrillator', () => {
+    expect(mapOSMTypeToFacilityType({ amenity: 'pharmacy', name: 'Boots' })).toBe('pharmacy');
+  });
+});
+
+describe('pharmacy with a defibrillator', () => {
+  it('stays a pharmacy and is listed again as a defibrillator', () => {
+    const tags: Record<string, string> = { emergency: 'defibrillator', amenity: 'pharmacy', name: 'Boots', access: 'yes' };
+    expect(mapOSMTypeToFacilityType(tags)).toBe('pharmacy');
+    const out = splitDefibrillators([{ id: 1, tags }]);
+    expect(out).toHaveLength(2);
+    expect(mapOSMTypeToFacilityType(out[1].tags!)).toBe('defibrillator');
+    expect(out[1].tags!['defibrillator:location']).toBe('At Boots');
+  });
+  it('a defibrillator on a pub is just a defibrillator', () => {
+    const tags = { emergency: 'defibrillator', amenity: 'pub', name: 'The Crown' };
+    expect(mapOSMTypeToFacilityType(tags)).toBe('defibrillator');
+    expect(splitDefibrillators([{ tags }])).toHaveLength(1);
   });
 });

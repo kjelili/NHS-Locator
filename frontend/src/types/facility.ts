@@ -14,6 +14,7 @@ export type FacilityType =
   | 'clinic'
   | 'urgent_care'
   | 'nhs_111'
+  | 'defibrillator'
   // Mental Health Services
   | 'mental_health'
   | 'cmht'
@@ -135,6 +136,7 @@ export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string;
   clinic: { label: 'Clinic', icon: '🩺', color: '#0B4F46', category: 'Primary Care' },
   urgent_care: { label: 'Urgent Care', icon: '🚑', color: '#DA291C', category: 'Urgent & Emergency' },
   nhs_111: { label: 'NHS 111', icon: '📞', color: '#0E7C6B', category: 'Urgent & Emergency' },
+  defibrillator: { label: 'Defibrillator', icon: '❤️', color: '#DA291C', category: 'Urgent & Emergency' },
   
   // Mental Health Services
   mental_health: { label: 'Mental Health', icon: '🧠', color: '#AE2573', category: 'Mental Health' },

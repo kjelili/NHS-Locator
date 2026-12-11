@@ -30,7 +30,12 @@ KEEP_TAGS = {
     "phone", "contact:phone", "website", "contact:website", "opening_hours",
     "wheelchair", "parking", "parking:surface", "nhs_url",
     "addr:housenumber", "addr:street", "addr:suburb", "addr:town", "addr:city", "addr:postcode",
+    # defibrillators
+    "defibrillator:location", "access", "indoor",
 }
+
+# Optional data sets the app checks for before trusting the snapshot for them
+INCLUDES = ["defibrillator"]
 
 # Same selection as the app's live Overpass query
 AMENITIES = {"pharmacy", "doctors", "dentist", "optician", "hospital", "clinic",
@@ -42,7 +47,7 @@ def wanted(tags: dict) -> bool:
     return (
         tags.get("amenity") in AMENITIES
         or tags.get("shop") in SHOPS
-        or tags.get("emergency") == "ambulance_station"
+        or tags.get("emergency") in ("ambulance_station", "defibrillator")
         # emergency=yes on its own is also used for roads ("emergency access"):
         # it only marks a health service on something that's already one.
         or "healthcare" in tags
@@ -134,6 +139,7 @@ def build(src_path: str, out_dir: str) -> dict:
         "tile_lat": TILE_LAT,
         "tile_lon": TILE_LON,
         "count": total,
+        "includes": INCLUDES,
         "tiles": sorted(tiles),
     }
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
