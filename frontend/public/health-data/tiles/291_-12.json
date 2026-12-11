@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":973355872,"tags":{"amenity":"doctors","name":"Dunbeath Health Centre"},"center":{"lat":58.2466,"lon":-3.4393}}]}
+{"elements":[{"type":"node","id":9008806645,"tags":{"defibrillator:location":"outside Dunbeath Health Centre","emergency":"defibrillator","indoor":"no"},"lat":58.24661,"lon":-3.43918},{"type":"way","id":973355872,"tags":{"amenity":"doctors","name":"Dunbeath Health Centre"},"center":{"lat":58.2466,"lon":-3.4393}}]}

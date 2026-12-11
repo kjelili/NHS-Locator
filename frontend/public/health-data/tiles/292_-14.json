@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":576062636,"tags":{"amenity":"doctors"},"center":{"lat":58.54572,"lon":-4.08662}}]}
+{"elements":[{"type":"node","id":11931242574,"tags":{"access":"yes","defibrillator:location":"outside Strathy Village Hall","emergency":"defibrillator","indoor":"no"},"lat":58.55909,"lon":-4.00254},{"type":"way","id":576062636,"tags":{"amenity":"doctors"},"center":{"lat":58.54572,"lon":-4.08662}}]}
