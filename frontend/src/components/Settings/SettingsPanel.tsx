@@ -257,6 +257,11 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <br />
                   Independent service, not affiliated with the NHS
                 </p>
+                <p className="mt-2 text-sm text-center">
+                  <a href="/privacy" className="text-brand underline">Privacy</a>
+                  <span className="text-slate-400" aria-hidden="true"> · </span>
+                  <a href="/terms" className="text-brand underline">Terms</a>
+                </p>
               </section>
             </div>
           </motion.div>
