@@ -443,6 +443,8 @@ export default function Welcome() {
                     <Link to="/privacy" className="text-slate-300 hover:text-white underline">Privacy</Link>
                     <span aria-hidden="true"> · </span>
                     <Link to="/terms" className="text-slate-300 hover:text-white underline">Terms</Link>
+                    <span aria-hidden="true"> · </span>
+                    <a href="/towns" className="text-slate-300 hover:text-white underline">Browse by town</a>
                   </p>
                 </div>
               </div>

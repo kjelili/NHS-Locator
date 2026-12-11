@@ -485,7 +485,8 @@ export default function Home() {
       <footer className="py-6 text-center text-xs text-slate-500">
         Independent service, not affiliated with the NHS ·{' '}
         <Link to="/privacy" className="underline hover:text-brand">Privacy</Link> ·{' '}
-        <Link to="/terms" className="underline hover:text-brand">Terms</Link>
+        <Link to="/terms" className="underline hover:text-brand">Terms</Link> ·{' '}
+        <a href="/towns" className="underline hover:text-brand">Browse by town</a>
       </footer>
 
       {/* Compare Panel - shows when facilities are selected for comparison */}
