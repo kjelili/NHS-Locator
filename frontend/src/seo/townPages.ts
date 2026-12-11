@@ -229,6 +229,8 @@ function layout(title: string, description: string, path: string, body: string):
 <meta property="og:url" content="${SITE}${path}">
 <meta property="og:type" content="website">
 <style>${STYLE}</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { applyFilters } from '../../utils/filters';
+import { trackSearch } from '../../utils/analytics';
 import { Link, useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Loader2, Search, AlertCircle, RefreshCw, ArrowLeft, Navigation, Stethoscope, History } from 'lucide-react';
@@ -33,6 +34,7 @@ export default function Home() {
   const [showPharmacyFirst, setShowPharmacyFirst] = useState(false);
   const runQuickSearch = (type: string, radiusKm?: number) => {
     setActiveServices([type]);
+    trackSearch([type]);
     return quickSearch(type, radiusKm);
   };
   const [showFilters, setShowFilters] = useState(false);
@@ -87,6 +89,7 @@ export default function Home() {
     if (!services?.length || ranWelcomeSearch.current) return;
     ranWelcomeSearch.current = true;
     setActiveServices(services);
+    trackSearch(services);
     multiSearch(services);
     // Clear the state so a refresh or back-navigation doesn't search again
     navigate(routerLocation.pathname, { replace: true, state: null });
