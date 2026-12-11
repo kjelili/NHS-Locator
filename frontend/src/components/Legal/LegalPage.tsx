@@ -108,9 +108,9 @@ export function PrivacyPolicy() {
       <H2>Hosting and usage statistics</H2>
       <P>
         The site is hosted by Vercel, whose servers record standard technical logs (such as IP address and
-        pages requested) to run and protect the service. We use Vercel Web Analytics to count visits and which
-        types of service are searched for. It doesn't use cookies, and we never send it your postcode,
-        location or health answers.
+        pages requested) to run and protect the service. We use Vercel Web Analytics to count page visits and
+        which types of service are searched for (for example "pharmacy"). It doesn't use cookies or track you
+        across other websites, and we never send it your postcode, location, notes or health answers.
       </P>
 
       <H2>Our legal basis</H2>
