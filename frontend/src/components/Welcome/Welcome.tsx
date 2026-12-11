@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MapPin, Search, Heart, Shield, ChevronRight, Loader2, 
   Pill, Stethoscope, Clock, Navigation, Sparkles, CheckCircle,
-  Building2, Users, Zap, Smile, Eye, Brain, Check, HeartPulse
+  Building2, Users, Zap, Smile, Eye, Brain, Check, HeartPulse, ShieldCheck, Droplet
 } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
 import { useLocation } from '../../hooks/useLocation';
@@ -50,6 +50,8 @@ const serviceTypes = [
   { type: 'urgent_care', icon: Zap, label: 'Urgent Care', color: 'bg-red-50 text-red-700' },
   { type: 'optician', icon: Eye, label: 'Opticians', color: 'bg-indigo-50 text-indigo-700' },
   { type: 'mental_health', icon: Brain, label: 'Mental Health', color: 'bg-pink-50 text-pink-700' },
+  { type: 'sexual_health', icon: ShieldCheck, label: 'Sexual Health', color: 'bg-fuchsia-50 text-fuchsia-700' },
+  { type: 'blood_donation', icon: Droplet, label: 'Give Blood', color: 'bg-red-50 text-red-700' },
   { type: 'defibrillator', icon: HeartPulse, label: 'Defibrillators', color: 'bg-rose-50 text-rose-700' },
 ];
 

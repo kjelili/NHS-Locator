@@ -1181,6 +1181,20 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
     return mapOSMTypeToFacilityType({ ...tags, emergency: '' });
   }
 
+  // Sexual health and blood donation are often tagged amenity=clinic, so check them
+  // before the clinic rules. Not for pharmacies, GPs or hospitals that mention them.
+  if (!['pharmacy', 'doctors', 'dentist', 'hospital'].includes(amenity)) {
+    if (healthcare === 'blood_donation' || speciality.includes('blood_donation') ||
+        /\b(blood donor|blood donation|give blood|blood transfusion service)\b/.test(name)) {
+      return 'blood_donation';
+    }
+    if (healthcare === 'sexual_health' ||
+        /sexual_health|genitourinary|venereology|family_planning|contraception/.test(speciality) ||
+        /\bsexual health\b|\bgum clinic\b|genito-?urinary|\bcontraception\b|\bfamily planning\b|\bsexual and reproductive\b/.test(name)) {
+      return 'sexual_health';
+    }
+  }
+
   // === PRIMARY CARE ===
   
   // Pharmacy - check multiple indicators
@@ -1273,11 +1287,7 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
 
   // === SUPPORT SERVICES ===
   
-  // Blood Donation / Transplant
-  if (healthcare === 'blood_donation' || name.includes('blood donation') ||
-      name.includes('blood bank') || name.includes('transplant')) {
-    return 'blood_donation';
-  }
+  // Blood donation is classified near the top (it's often tagged amenity=clinic)
   
   // Ambulance Station
   if (emergency === 'ambulance_station' || amenity === 'ambulance_station' ||
@@ -1399,7 +1409,10 @@ function extractServices(tags: Record<string, string>, facilityType: FacilityTyp
       
     // Support Services
     case 'blood_donation':
-      services.push('Blood Donation', 'NHS Blood');
+      services.push('Blood Donation', 'Book Ahead');
+      break;
+    case 'sexual_health':
+      services.push('STI Testing', 'Contraception', 'Confidential');
       break;
     case 'ambulance_station':
       services.push('Emergency Response', 'Paramedic Services');
@@ -1529,6 +1542,7 @@ function parseOverpassResponse(
     'cmht': 'Community Mental Health',
     'psychiatric_ward': 'Psychiatric Services',
     'blood_donation': 'Blood Donation Centre',
+    'sexual_health': 'Sexual Health Clinic',
     'ambulance_station': 'Ambulance Station',
     'defibrillator': 'Defibrillator',
     'laboratory': 'Laboratory Services',
@@ -2007,6 +2021,13 @@ class RealDataService {
       // Support Services
       'blood': 'blood_donation',
       'blood donation': 'blood_donation',
+      'blood_donation': 'blood_donation',
+      'give blood': 'blood_donation',
+      'sexual health': 'sexual_health',
+      'sexual_health': 'sexual_health',
+      'sti': 'sexual_health',
+      'gum': 'sexual_health',
+      'contraception': 'sexual_health',
       'ambulance': 'ambulance_station',
       'defibrillator': 'defibrillator',
       'defib': 'defibrillator',

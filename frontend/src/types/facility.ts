@@ -21,6 +21,7 @@ export type FacilityType =
   | 'psychiatric_ward'
   // Support Services
   | 'blood_donation'
+  | 'sexual_health'
   | 'ambulance_station'
   | 'laboratory'
   // Care Services
@@ -145,6 +146,7 @@ export const FACILITY_TYPES: Record<FacilityType, { label: string; icon: string;
   
   // Support Services
   blood_donation: { label: 'Blood Donation', icon: '🩸', color: '#DA291C', category: 'Support Services' },
+  sexual_health: { label: 'Sexual Health Clinic', icon: '🩺', color: '#AE2573', category: 'Primary Care' },
   ambulance_station: { label: 'Ambulance Station', icon: '🚑', color: '#007F3B', category: 'Support Services' },
   laboratory: { label: 'Laboratory', icon: '🔬', color: '#5CCFB4', category: 'Support Services' },
   
