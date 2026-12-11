@@ -1,4 +1,4 @@
-import { Phone, Siren, Clock, ExternalLink, Pill, Smile, ArrowRight } from 'lucide-react';
+import { Phone, Siren, Clock, ExternalLink, Pill, Smile, ArrowRight, HeartPulse } from 'lucide-react';
 
 /**
  * Short, service-specific guidance shown above search results.
@@ -21,6 +21,26 @@ export default function ServiceGuidance({ services, onSearch, onOpenPharmacyFirs
 
   return (
     <div className="space-y-3">
+      {has('defibrillator') && (
+        <section aria-labelledby="aed-guidance" className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
+          <h2 id="aed-guidance" className="flex items-center gap-2 font-bold text-red-900">
+            <HeartPulse className="w-5 h-5" aria-hidden="true" /> Someone collapsed and not breathing normally? Call 999 first
+          </h2>
+          <p className="mt-1.5 text-sm text-red-900">
+            Start CPR straight away. The 999 call handler can tell you where the nearest defibrillator is and give
+            you the code if its cabinet is locked. You don't need training to use one: it talks you through each
+            step and only gives a shock if one is needed.
+          </p>
+          <a href="tel:999" className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-3">
+            <Phone className="w-4 h-4" aria-hidden="true" /> Call 999
+          </a>
+          <p className="mt-3 text-xs text-red-900/80">
+            Defibrillator locations below are mapped by OpenStreetMap volunteers and may be incomplete. Some are
+            inside buildings that are only open at certain times.
+          </p>
+        </section>
+      )}
+
       {showAe && (
         <section aria-labelledby="ae-guidance" className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
           <h2 id="ae-guidance" className="flex items-center gap-2 font-bold text-red-900">

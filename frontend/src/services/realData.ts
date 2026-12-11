@@ -1137,6 +1137,33 @@ function generateFacilityId(name: string, lat: number, lon: number): string {
  * Map OpenStreetMap amenity types to our facility types
  * Uses comprehensive tag checking to correctly classify facilities
  */
+const HEALTH_AMENITIES = new Set(['pharmacy', 'doctors', 'dentist', 'optician', 'hospital', 'clinic',
+  'ambulance_station', 'nursing_home', 'social_facility']);
+
+/** Is this tagged as a health or care service in its own right? */
+export function isHealthServiceTags(tags: Record<string, string>): boolean {
+  return HEALTH_AMENITIES.has(tags.amenity) || !!tags.healthcare ||
+    tags.shop === 'chemist' || tags.shop === 'optician';
+}
+
+const AED_TAGS = ['defibrillator:location', 'access', 'indoor', 'opening_hours',
+  'addr:housenumber', 'addr:street', 'addr:suburb', 'addr:town', 'addr:city', 'addr:postcode'];
+
+/**
+ * A health service that also has a defibrillator (emergency=defibrillator on the
+ * pharmacy itself) is listed twice: as the service, and as a defibrillator.
+ */
+export function splitDefibrillators<T extends { tags?: Record<string, string> }>(elements: T[]): T[] {
+  return elements.flatMap((el) => {
+    const tags = el.tags;
+    if (!tags || tags.emergency !== 'defibrillator' || !isHealthServiceTags(tags)) return [el];
+    const aedTags: Record<string, string> = { emergency: 'defibrillator' };
+    for (const k of AED_TAGS) if (tags[k]) aedTags[k] = tags[k];
+    if (!aedTags['defibrillator:location'] && tags.name) aedTags['defibrillator:location'] = `At ${tags.name}`;
+    return [el, { ...el, tags: aedTags }];
+  });
+}
+
 export function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   const amenity = (tags.amenity || '').toLowerCase();
   const healthcare = (tags.healthcare || '').toLowerCase();
@@ -1145,6 +1172,14 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
   const speciality = (tags['healthcare:speciality'] || '').toLowerCase();
   const social = (tags.social_facility || '').toLowerCase();
   const emergency = (tags.emergency || '').toLowerCase();
+
+  // Defibrillators (AEDs): emergency=defibrillator. When it's tagged on a health service
+  // itself (a pharmacy with an AED), the service keeps its type; the parser adds the AED separately.
+  if (amenity === 'defibrillator') return 'defibrillator';
+  if (emergency === 'defibrillator') {
+    if (!isHealthServiceTags(tags)) return 'defibrillator';
+    return mapOSMTypeToFacilityType({ ...tags, emergency: '' });
+  }
 
   // === PRIMARY CARE ===
   
@@ -1369,6 +1404,13 @@ function extractServices(tags: Record<string, string>, facilityType: FacilityTyp
     case 'ambulance_station':
       services.push('Emergency Response', 'Paramedic Services');
       break;
+    case 'defibrillator':
+      if (tags.access === 'yes' || tags.access === 'public') services.push('Public access');
+      else if (tags.access) services.push('Restricted access');
+      if (tags.indoor === 'yes') services.push('Indoors');
+      else if (tags.indoor === 'no') services.push('Outdoors');
+      if (tags.opening_hours === '24/7') services.push('Available 24/7');
+      break;
     case 'laboratory':
       services.push('Blood Tests', 'Diagnostic Services');
       break;
@@ -1394,11 +1436,16 @@ function parseOpeningHours(openingHours?: string): boolean | undefined {
 
 
 /** Searching for a group type also returns its member types. */
+/** Types only shown when asked for: they'd crowd out services in a general search. */
+const ON_REQUEST_TYPES = new Set<string>(['defibrillator']);
+
+/** Searching for a group type also returns its member types. */
 const TYPE_GROUPS: Partial<Record<string, string[]>> = {
   urgent_care: ['urgent_care', 'urgent_treatment_centre', 'minor_injuries', 'walk_in_centre'],
 };
 
-function matchesType(type: string, requested: string): boolean {
+function matchesType(type: string, requested?: string): boolean {
+  if (!requested) return !ON_REQUEST_TYPES.has(type);
   return type === requested || Boolean(TYPE_GROUPS[requested]?.includes(type));
 }
 
@@ -1432,6 +1479,7 @@ function buildOverpassQuery(lat: number, lon: number, radiusMeters: number, _fac
     `way["amenity"="clinic"](around:${radiusMeters},${lat},${lon});` +
     `node["emergency"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
     `way["emergency"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
+    `node["emergency"="defibrillator"](around:${radiusMeters},${lat},${lon});` +
     // Support Services
     `node["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
     `way["amenity"="ambulance_station"](around:${radiusMeters},${lat},${lon});` +
@@ -1482,6 +1530,7 @@ function parseOverpassResponse(
     'psychiatric_ward': 'Psychiatric Services',
     'blood_donation': 'Blood Donation Centre',
     'ambulance_station': 'Ambulance Station',
+    'defibrillator': 'Defibrillator',
     'laboratory': 'Laboratory Services',
     'care_home': 'Care Home',
     'nursing_home': 'Nursing Home',
@@ -1490,7 +1539,7 @@ function parseOverpassResponse(
     'urgent_care': 'Urgent Care',
   };
 
-  for (const element of data.elements) {
+  for (const element of splitDefibrillators(data.elements)) {
     const tags = element.tags || {};
     
     // Get coordinates (ways have center, nodes have direct lat/lon)
@@ -1500,7 +1549,8 @@ function parseOverpassResponse(
     if (!lat || !lon) continue;
 
     // Skip things that aren't health services (e.g. roads tagged emergency=yes)
-    if (!tags.amenity && !tags.healthcare && !tags.shop && tags.emergency !== 'ambulance_station') continue;
+    if (!tags.amenity && !tags.healthcare && !tags.shop &&
+        tags.emergency !== 'ambulance_station' && tags.emergency !== 'defibrillator') continue;
 
     const facilityType = mapOSMTypeToFacilityType(tags);
     
@@ -1514,6 +1564,13 @@ function parseOverpassResponse(
     const city = tags['addr:city'] || tags['addr:town'] || tags['addr:suburb'] || '';
     const postcode = tags['addr:postcode'];
     
+    // Defibrillators rarely have names: describe where the cabinet is instead
+    if (facilityType === 'defibrillator') {
+      const where = tags['defibrillator:location'];
+      name = tags.name || (where && where.length <= 80 ? `Defibrillator: ${where}` : undefined) ||
+        (street ? `Defibrillator at ${houseNumber ? houseNumber + ' ' : ''}${street}` : 'Public defibrillator');
+    }
+
     // If no name, try to create a unique, meaningful name
     if (!name) {
       const typeLabel = typeLabels[facilityType] || 'Healthcare';
@@ -1536,7 +1593,7 @@ function parseOverpassResponse(
     const formattedAddress = addressParts.join(', ') || undefined;
     
     // Skip duplicates (by location, not just name since names may be generated)
-    const locationKey = `${lat.toFixed(5)}-${lon.toFixed(5)}`;
+    const locationKey = `${lat.toFixed(5)}-${lon.toFixed(5)}${facilityType === 'defibrillator' ? '-aed' : ''}`;
     if (seen.has(locationKey)) continue;
     seen.add(locationKey);
 
@@ -1564,7 +1621,7 @@ function parseOverpassResponse(
       key_services: extractServices(tags, facilityType),
       nhs_url: tags.nhs_url,
       // Mark if this facility needs name enrichment
-      _needsNameEnrichment: !hasRealName,
+      _needsNameEnrichment: !hasRealName && facilityType !== 'defibrillator',
     } as Facility & { _needsNameEnrichment?: boolean };
 
     facilities.push(facility);
@@ -1631,6 +1688,8 @@ class RealDataService {
    * NHS register (ODS), then Google Places. Used for fresh AND cached results.
    */
   private async enrichPhones(facilities: Facility[], latitude: number, longitude: number): Promise<Facility[]> {
+    // Defibrillators have no phone numbers to look up
+    if (facilities.length && facilities.every(f => f.type === 'defibrillator')) return facilities;
     // Numbers already found in this session (cache hits return pre-enrichment copies)
     facilities = facilities.map(f => {
       if (f.phone) return f;
@@ -1699,7 +1758,7 @@ class RealDataService {
   ): Promise<SearchResponse> {
     // Use higher precision cache key (5 decimal = ~1m precision)
     // This ensures different postcodes don't share cached results
-    const cacheKey = `search-${latitude.toFixed(5)}-${longitude.toFixed(5)}-${radiusKm}`;
+    const cacheKey = `search-${latitude.toFixed(5)}-${longitude.toFixed(5)}-${radiusKm}${facilityType === 'defibrillator' ? '-aed' : ''}`;
     const cached = searchCache.get(cacheKey);
     
     if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
@@ -1709,7 +1768,7 @@ class RealDataService {
       let facilities = this.recalculateDistances(cached.data, latitude, longitude);
       
       // Filter by facility type if specified
-      if (facilityType) {
+      {
         facilities = facilities.filter(f => matchesType(f.type, facilityType));
         console.log(`🔍 Filtered to ${facilities.length} ${facilityType} facilities`);
       }
@@ -1761,7 +1820,10 @@ class RealDataService {
       let lastError: Error | null = null;
 
       // 1) Daily UK snapshot: fast and doesn't depend on public servers
-      const snapshot = await searchSnapshot(latitude, longitude, radiusKm);
+      const snapshot = await searchSnapshot(
+        latitude, longitude, radiusKm,
+        facilityType === 'defibrillator' ? 'defibrillator' : undefined
+      );
       if (snapshot) {
         data = { elements: snapshot.elements };
         console.log(`⚡ Snapshot (${snapshot.generatedAt}) returned`, snapshot.elements.length, 'elements');
@@ -1843,7 +1905,7 @@ class RealDataService {
       searchCache.set(cacheKey, { data: facilities, timestamp: Date.now() });
 
       // Filter by facility type if specified
-      if (facilityType) {
+      {
         const beforeCount = facilities.length;
         facilities = facilities.filter(f => matchesType(f.type, facilityType));
         console.log(`🔍 Filtered from ${beforeCount} to ${facilities.length} ${facilityType} facilities`);
@@ -1946,6 +2008,9 @@ class RealDataService {
       'blood': 'blood_donation',
       'blood donation': 'blood_donation',
       'ambulance': 'ambulance_station',
+      'defibrillator': 'defibrillator',
+      'defib': 'defibrillator',
+      'aed': 'defibrillator',
       'ambulance station': 'ambulance_station',
       'laboratory': 'laboratory',
       'lab': 'laboratory',

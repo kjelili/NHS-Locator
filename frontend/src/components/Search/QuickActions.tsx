@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Loader2, ChevronDown, Pill, Stethoscope, 
-  Eye, Smile, Siren, Building2, Users, Home
+  Eye, Smile, Siren, Building2, Users, Home, HeartPulse
 } from 'lucide-react';
 
 interface QuickActionsProps {
@@ -33,6 +33,8 @@ const allQuickActions = [
     gradient: 'from-red-600 to-red-700', shadowColor: 'shadow-red-600/25' },
   { id: 'walk_in', label: 'Walk-in', fullLabel: 'Walk-in', icon: Building2, searchTerm: 'walk_in_centre',
     gradient: 'from-orange-500 to-orange-600', shadowColor: 'shadow-orange-500/25' },
+  { id: 'aed', label: 'Defib', fullLabel: 'Defibrillator', icon: HeartPulse, searchTerm: 'defibrillator',
+    gradient: 'from-rose-500 to-red-600', shadowColor: 'shadow-rose-500/25' },
   // Mental Health
   { id: 'mental', label: 'Mental', fullLabel: 'Mental Health', icon: Users, searchTerm: 'mental_health',
     gradient: 'from-purple-500 to-purple-600', shadowColor: 'shadow-purple-500/25' },

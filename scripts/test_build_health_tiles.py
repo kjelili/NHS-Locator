@@ -46,3 +46,24 @@ def test_osm_identity_handles_osmium_area_ids():
     assert osm_identity({"id": "a20"}) == ("way", 10)
     assert osm_identity({"id": "a21"}) == ("relation", 10)
     assert osm_identity({"id": "x"}) is None
+
+
+def test_build_keeps_defibrillators_and_flags_them():
+    features = [
+        feature("n5", {"type": "Point", "coordinates": [-1.6131, 54.9707]},
+                emergency="defibrillator", access="yes", indoor="no",
+                **{"defibrillator:location": "On the wall by the main door", "survey:date": "2024"}),
+        feature("n6", {"type": "Point", "coordinates": [-1.6131, 54.9708]}, amenity="pharmacy", name="P"),
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "in.geojsonseq")
+        with open(src, "w") as f:
+            for feat in features:
+                f.write("\x1e" + json.dumps(feat) + "\n")
+        index = build(src, tmp)
+        assert index["count"] == 2
+        assert "defibrillator" in index["includes"]
+        with open(os.path.join(tmp, "tiles", f"{tile_key(54.9707, -1.6131)}.json")) as f:
+            aed = next(e for e in json.load(f)["elements"] if e["id"] == 5)
+        assert aed["tags"]["defibrillator:location"] == "On the wall by the main door"
+        assert aed["tags"]["access"] == "yes" and "survey:date" not in aed["tags"]

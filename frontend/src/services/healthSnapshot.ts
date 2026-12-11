@@ -26,6 +26,8 @@ interface SnapshotIndex {
   tile_lon: number;
   count: number;
   tiles: string[];
+  /** Optional data sets in this snapshot, e.g. "defibrillator" */
+  includes?: string[];
 }
 
 const BASE = '/health-data';
@@ -90,15 +92,20 @@ export function tilesForRadius(
   return keys;
 }
 
-/** Health locations within radiusKm, or null if the snapshot can't answer. */
+/**
+ * Health locations within radiusKm, or null if the snapshot can't answer.
+ * `requires` names an optional data set (e.g. "defibrillator"); a snapshot
+ * built before that set was added can't answer for it.
+ */
 export async function searchSnapshot(
-  lat: number, lon: number, radiusKm: number
+  lat: number, lon: number, radiusKm: number, requires?: string
 ): Promise<{ elements: SnapshotElement[]; generatedAt: string } | null> {
   if (lat < UK_BOUNDS.minLat || lat > UK_BOUNDS.maxLat || lon < UK_BOUNDS.minLon || lon > UK_BOUNDS.maxLon) {
     return null;
   }
   const index = await loadIndex();
   if (!index || !tileSet) return null;
+  if (requires && !index.includes?.includes(requires)) return null;
 
   const keys = tilesForRadius(lat, lon, radiusKm, index.tile_lat, index.tile_lon).filter((k) => tileSet!.has(k));
   try {

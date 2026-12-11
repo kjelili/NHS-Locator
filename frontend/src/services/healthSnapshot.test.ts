@@ -45,4 +45,19 @@ describe('searchSnapshot', () => {
     expect(await searchSnapshot(54.97, -1.61, 5)).toBeNull();
     expect(await searchSnapshot(48.85, 2.35, 5)).toBeNull(); // Paris
   });
+
+  it('declines an optional data set the snapshot does not include', async () => {
+    const key = `${Math.floor(54.97 / 0.2)}_${Math.floor(-1.61 / 0.3)}`;
+    const idx = { generated_at: new Date().toISOString(), tile_lat: 0.2, tile_lon: 0.3, count: 1, tiles: [key] };
+    const tile = { elements: [{ type: 'node', id: 1, lat: 54.971, lon: -1.611, tags: { amenity: 'pharmacy' } }] };
+    vi.stubGlobal('fetch', mockFetch(idx, tile));
+    let mod = await import('./healthSnapshot');
+    expect(await mod.searchSnapshot(54.97, -1.61, 5, 'defibrillator')).toBeNull();
+    expect(await mod.searchSnapshot(54.97, -1.61, 5)).not.toBeNull();
+
+    vi.resetModules();
+    vi.stubGlobal('fetch', mockFetch({ ...idx, includes: ['defibrillator'] }, tile));
+    mod = await import('./healthSnapshot');
+    expect(await mod.searchSnapshot(54.97, -1.61, 5, 'defibrillator')).not.toBeNull();
+  });
 });
