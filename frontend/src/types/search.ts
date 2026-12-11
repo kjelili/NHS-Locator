@@ -5,6 +5,10 @@ export interface SearchFilters {
   services: string[];
   open_now: boolean;
   open_24_hours: boolean;
+  /** Open until 8pm or later today */
+  open_late?: boolean;
+  /** Opens on Sundays */
+  open_sunday?: boolean;
   open_after?: string;
   wheelchair_accessible?: boolean;
   induction_loop?: boolean;

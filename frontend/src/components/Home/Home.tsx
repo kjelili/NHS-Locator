@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { applyFilters } from '../../utils/filters';
 import { Link, useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Loader2, Search, AlertCircle, RefreshCw, ArrowLeft, Navigation, Stethoscope, History } from 'lucide-react';
@@ -21,7 +22,7 @@ import FilterPanel from '../Filters/FilterPanel';
 import ComparePanel from '../Compare/ComparePanel';
 
 export default function Home() {
-  const { userLocation, viewMode, searchResults, setSearchResults, setUserLocation, hasGrantedLocationPermission } = useAppStore();
+  const { userLocation, viewMode, searchResults, setSearchResults, setUserLocation, hasGrantedLocationPermission, searchFilters } = useAppStore();
   const { locationName, isLoading: isLoadingLocation, requestLocation } = useLocation();
   const { results, isLoading: isSearching, search, quickSearch, multiSearch, clearResults, error: searchError } = useSearch();
   const routerLocation = useRouterLocation();
@@ -93,6 +94,10 @@ export default function Home() {
 
   const displayResults = results.length > 0 ? results : searchResults;
   const hasResults = displayResults.length > 0;
+  const filteredResults = useMemo(
+    () => applyFilters(displayResults, searchFilters),
+    [displayResults, searchFilters]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -318,7 +323,8 @@ export default function Home() {
               className="flex-1"
             >
               <ResultsView
-                facilities={displayResults}
+                facilities={filteredResults}
+                unfilteredCount={displayResults.length}
                 isLoading={isSearching}
                 viewMode={viewMode}
                 onFilterClick={() => setShowFilters(true)}
@@ -483,7 +489,7 @@ export default function Home() {
       </footer>
 
       {/* Compare Panel - shows when facilities are selected for comparison */}
-      <ComparePanel facilities={displayResults} />
+      <ComparePanel facilities={filteredResults} />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Map, List, SlidersHorizontal, ChevronDown, ArrowUpDown } from 'lucide-react';
+import { Map, List, SlidersHorizontal, ChevronDown, ArrowUpDown, Check } from 'lucide-react';
+import { SearchFilters } from '../../types/search';
+import { hoursFilterActive } from '../../utils/filters';
 import { useAppStore } from '../../store/appStore';
 import { Facility } from '../../types/facility';
 import ListView from './ListView';
@@ -9,6 +11,8 @@ import MapView from '../Map/MapView';
 interface ResultsViewProps {
   facilities: Facility[];
   isLoading: boolean;
+  /** How many results there were before filters were applied */
+  unfilteredCount?: number;
   viewMode: 'map' | 'list';
   onFilterClick: () => void;
 }
@@ -18,10 +22,18 @@ type SortOption = 'distance' | 'rating' | 'name';
 export default function ResultsView({ 
   facilities, 
   isLoading, 
+  unfilteredCount,
   viewMode,
   onFilterClick 
 }: ResultsViewProps) {
-  const { setViewMode } = useAppStore();
+  const { setViewMode, searchFilters, updateSearchFilter } = useAppStore();
+  const hiddenCount = (unfilteredCount ?? facilities.length) - facilities.length;
+  const quickFilters: { key: keyof SearchFilters; label: string }[] = [
+    { key: 'open_now', label: 'Open now' },
+    { key: 'open_late', label: 'Open late (8pm+)' },
+    { key: 'open_sunday', label: 'Open Sunday' },
+    { key: 'open_24_hours', label: 'Open 24 hours' },
+  ];
   const [sortBy, setSortBy] = useState<SortOption>('distance');
   const [showSortMenu, setShowSortMenu] = useState(false);
 
@@ -55,6 +67,9 @@ export default function ResultsView({
             <span className="text-slate-800 font-medium text-sm sm:text-base">
               {facilities.length} {facilities.length === 1 ? 'result' : 'results'}
             </span>
+            {hiddenCount > 0 && (
+              <span className="ml-1.5 text-xs sm:text-sm text-slate-500">of {unfilteredCount}</span>
+            )}
           </div>
 
           {/* Sort & Filter Controls */}
@@ -148,6 +163,31 @@ export default function ResultsView({
             </div>
           </div>
         </div>
+        {/* Opening-hours quick filters */}
+        <div className="max-w-3xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto" role="group" aria-label="Opening hours filters">
+          {quickFilters.map(({ key, label }) => {
+            const on = !!searchFilters[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => updateSearchFilter(key, !on)}
+                className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors
+                  ${on ? 'bg-brand text-white border-brand' : 'bg-white text-slate-700 border-slate-200 hover:border-brand'}`}
+              >
+                {on && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {hoursFilterActive(searchFilters) && hiddenCount > 0 && (
+          <p className="max-w-3xl mx-auto px-4 pb-3 text-xs text-slate-500">
+            Showing places whose published hours match. Places with no listed hours are hidden, so phone ahead if
+            you need one nearby.
+          </p>
+        )}
       </div>
 
       {/* Results Content */}

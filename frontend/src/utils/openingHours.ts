@@ -19,7 +19,7 @@
  */
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] as const;
-type DayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Monday
+export type DayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Monday
 
 const DAY_TOKEN = '(?:Mo|Tu|We|Th|Fr|Sa|Su)';
 const DAY_SELECTOR_RE = new RegExp(
@@ -152,24 +152,51 @@ export function londonNow(date: Date = new Date()): { day: DayIndex; minutes: nu
  * Returns `undefined` when hours are missing, unparseable, or don't cover today.
  */
 export function isOpenAt(openingHours: string | undefined, date: Date = new Date()): boolean | undefined {
+  const { day, minutes } = londonNow(date);
+  return isOpenOnDayAt(openingHours, day, minutes);
+}
+
+/**
+ * Is the facility open on weekday `day` (0 = Monday) at `minutes` past midnight?
+ * Returns `undefined` when hours are missing or unparseable.
+ */
+export function isOpenOnDayAt(
+  openingHours: string | undefined,
+  day: DayIndex,
+  minutes: number
+): boolean | undefined {
   if (!openingHours) return undefined;
   const rules = parseOpeningHoursRules(openingHours);
   if (!rules) return undefined;
 
-  const { day, minutes } = londonNow(date);
   const yesterday = ((day + 6) % 7) as DayIndex;
-
   const today = intervalsForDay(rules, day);
   const prev = intervalsForDay(rules, yesterday);
 
   // Still inside yesterday's overnight span?
   if (prev?.some(([s, e]) => e > 1440 && minutes + 1440 >= s && minutes + 1440 < e)) return true;
 
-  if (today === undefined) {
-    // Today isn't mentioned. If every rule has explicit days, OSM treats it as closed.
-    return false;
-  }
+  // Today isn't mentioned: OSM treats it as closed.
+  if (today === undefined) return false;
   return today.some(([s, e]) => minutes >= s && minutes < e);
+}
+
+/** Does the facility open at all on weekday `day`? `undefined` when hours are unknown. */
+export function opensOnDay(openingHours: string | undefined, day: DayIndex): boolean | undefined {
+  if (!openingHours) return undefined;
+  const rules = parseOpeningHoursRules(openingHours);
+  if (!rules) return undefined;
+  const intervals = intervalsForDay(rules, day);
+  return !!intervals && intervals.length > 0;
+}
+
+/** Is the facility open around the clock today? `undefined` when hours are unknown. */
+export function isOpen24HoursOn(openingHours: string | undefined, day: DayIndex): boolean | undefined {
+  if (!openingHours) return undefined;
+  const rules = parseOpeningHoursRules(openingHours);
+  if (!rules) return undefined;
+  const intervals = intervalsForDay(rules, day);
+  return !!intervals && intervals.some(([s, e]) => s === 0 && e >= 1440);
 }
 
 const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
