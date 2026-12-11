@@ -24,7 +24,9 @@ export default function SearchBar({ onSearch, onFilterClick, onClear }: SearchBa
     searchFilters.facility_types.length > 0 ||
     searchFilters.services.length > 0 ||
     searchFilters.open_now ||
-    searchFilters.open_24_hours;
+    searchFilters.open_24_hours ||
+    !!searchFilters.open_late ||
+    !!searchFilters.open_sunday;
 
   useEffect(() => {
     setLocalQuery(searchQuery);

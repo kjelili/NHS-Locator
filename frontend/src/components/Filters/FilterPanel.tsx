@@ -48,6 +48,8 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
     searchFilters.services.length > 0 ||
     searchFilters.open_now ||
     searchFilters.open_24_hours ||
+    searchFilters.open_late ||
+    searchFilters.open_sunday ||
     searchFilters.wheelchair_accessible ||
     searchFilters.parking_available;
 
@@ -56,6 +58,8 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
     searchFilters.services.length,
     searchFilters.open_now ? 1 : 0,
     searchFilters.open_24_hours ? 1 : 0,
+    searchFilters.open_late ? 1 : 0,
+    searchFilters.open_sunday ? 1 : 0,
     searchFilters.wheelchair_accessible ? 1 : 0,
     searchFilters.parking_available ? 1 : 0,
   ].reduce((a, b) => a + b, 0);
@@ -157,7 +161,7 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
                 title="Opening Hours"
                 isExpanded={expandedSections.includes('hours')}
                 onToggle={() => toggleSection('hours')}
-                count={(searchFilters.open_now ? 1 : 0) + (searchFilters.open_24_hours ? 1 : 0)}
+                count={[searchFilters.open_now, searchFilters.open_24_hours, searchFilters.open_late, searchFilters.open_sunday].filter(Boolean).length}
               >
                 <div className="space-y-2">
                   <FilterCheckbox
@@ -169,6 +173,16 @@ export default function FilterPanel({ isOpen, onClose, onApply }: FilterPanelPro
                     label="Open 24 hours"
                     checked={searchFilters.open_24_hours}
                     onChange={(checked) => updateSearchFilter('open_24_hours', checked)}
+                  />
+                  <FilterCheckbox
+                    label="Open late (until 8pm or later today)"
+                    checked={!!searchFilters.open_late}
+                    onChange={(checked) => updateSearchFilter('open_late', checked)}
+                  />
+                  <FilterCheckbox
+                    label="Open on Sunday"
+                    checked={!!searchFilters.open_sunday}
+                    onChange={(checked) => updateSearchFilter('open_sunday', checked)}
                   />
                 </div>
               </FilterSection>
