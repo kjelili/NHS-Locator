@@ -1,4 +1,4 @@
-import { Phone, Siren, Clock, ExternalLink, Pill, Smile, ArrowRight, HeartPulse } from 'lucide-react';
+import { Phone, Siren, Clock, ExternalLink, Pill, Smile, ArrowRight, HeartPulse, ShieldCheck, Droplet } from 'lucide-react';
 
 /**
  * Short, service-specific guidance shown above search results.
@@ -126,6 +126,59 @@ export default function ServiceGuidance({ services, onSearch, onOpenPharmacyFirs
             </a>
             <a href="tel:111" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-cyan-200 text-cyan-900 font-semibold px-4 py-3">
               <Phone className="w-4 h-4" aria-hidden="true" /> Urgent dental pain: NHS 111
+            </a>
+          </div>
+        </section>
+      )}
+      {has('sexual_health') && (
+        <section aria-labelledby="sh-guidance" className="rounded-2xl border border-pink-200 bg-pink-50 p-4 sm:p-5">
+          <h2 id="sh-guidance" className="flex items-center gap-2 font-bold text-pink-900">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" /> Sexual health services are free and confidential
+          </h2>
+          <p className="mt-1.5 text-sm text-pink-900">
+            Clinics offer STI tests and treatment, contraception and advice, and won't tell your GP without your
+            permission. Pharmacies can give emergency contraception, and many areas send free STI test kits by post.
+            Our map only shows some clinics, so use the official finder to see them all.
+          </p>
+          <div className="mt-3 flex flex-col sm:flex-row flex-wrap gap-2">
+            <a href="https://www.nhs.uk/service-search/sexual-health/find-a-sexual-health-clinic" target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-pink-700 hover:bg-pink-800 text-white font-semibold px-4 py-3">
+              Find a clinic (England) <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="tel:03001237123" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-pink-200 text-pink-900 font-semibold px-4 py-3">
+              <Phone className="w-4 h-4" aria-hidden="true" /> Sexual health helpline 0300 123 7123
+            </a>
+          </div>
+          <p className="mt-2 text-xs text-pink-900/80">
+            Scotland: <a className="underline" href="https://www.nhsinform.scot" target="_blank" rel="noopener noreferrer">NHS inform</a>.
+            Wales: <a className="underline" href="https://111.wales.nhs.uk" target="_blank" rel="noopener noreferrer">NHS 111 Wales</a>.
+            Northern Ireland: <a className="underline" href="https://www.nidirect.gov.uk" target="_blank" rel="noopener noreferrer">nidirect</a>.
+          </p>
+        </section>
+      )}
+
+      {has('blood_donation') && (
+        <section aria-labelledby="blood-guidance" className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
+          <h2 id="blood-guidance" className="flex items-center gap-2 font-bold text-red-900">
+            <Droplet className="w-5 h-5" aria-hidden="true" /> Give blood: book an appointment first
+          </h2>
+          <p className="mt-1.5 text-sm text-red-900">
+            Most donations happen at donor centres and at sessions held in local venues for a day or two. You need
+            an appointment, and you can check whether you're able to give blood when you book. The donor centres
+            below are permanent ones, so book with your nation's blood service to see sessions near you.
+          </p>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <a href="https://www.blood.co.uk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold px-4 py-3">
+              England: blood.co.uk <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="https://www.scotblood.co.uk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-red-200 text-red-900 font-semibold px-4 py-3">
+              Scotland <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="https://www.welsh-blood.org.uk" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-red-200 text-red-900 font-semibold px-4 py-3">
+              Wales <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="https://www.nibts.hscni.net" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-red-200 text-red-900 font-semibold px-4 py-3">
+              Northern Ireland <ExternalLink className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
         </section>

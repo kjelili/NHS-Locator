@@ -53,3 +53,21 @@ describe('pharmacy with a defibrillator', () => {
     expect(splitDefibrillators([{ tags }])).toHaveLength(1);
   });
 });
+
+describe('sexual health and blood donation', () => {
+  it('finds sexual health clinics by tag or name, including ones tagged as clinics', () => {
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'New Croft Centre', 'healthcare:speciality': 'sexual_health' })).toBe('sexual_health');
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Sexual Health Clinic' })).toBe('sexual_health');
+    expect(mapOSMTypeToFacilityType({ healthcare: 'clinic', name: 'GUM Clinic' })).toBe('sexual_health');
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Family Planning Centre' })).toBe('sexual_health');
+  });
+  it("doesn't relabel pharmacies or GPs that mention contraception", () => {
+    expect(mapOSMTypeToFacilityType({ amenity: 'pharmacy', name: 'Contraception & Travel Pharmacy' })).toBe('pharmacy');
+    expect(mapOSMTypeToFacilityType({ amenity: 'doctors', name: 'Family Planning Surgery' })).not.toBe('sexual_health');
+  });
+  it('finds blood donor centres, not transplant units', () => {
+    expect(mapOSMTypeToFacilityType({ healthcare: 'blood_donation', name: 'Newcastle Donor Centre' })).toBe('blood_donation');
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Blood Donor Centre' })).toBe('blood_donation');
+    expect(mapOSMTypeToFacilityType({ amenity: 'hospital', name: 'Freeman Hospital Transplant Unit' })).not.toBe('blood_donation');
+  });
+});
