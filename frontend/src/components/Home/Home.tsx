@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation as useRouterLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Loader2, Search, AlertCircle, RefreshCw, ArrowLeft, Navigation, Stethoscope, History } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
@@ -475,6 +475,12 @@ export default function Home() {
         isOpen={showRecentVisits}
         onClose={() => setShowRecentVisits(false)}
       />
+
+      <footer className="py-6 text-center text-xs text-slate-500">
+        Independent service, not affiliated with the NHS ·{' '}
+        <Link to="/privacy" className="underline hover:text-brand">Privacy</Link> ·{' '}
+        <Link to="/terms" className="underline hover:text-brand">Terms</Link>
+      </footer>
 
       {/* Compare Panel - shows when facilities are selected for comparison */}
       <ComparePanel facilities={displayResults} />

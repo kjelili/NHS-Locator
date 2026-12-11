@@ -1,6 +1,6 @@
 import Logo from '../common/Logo';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   MapPin, Search, Heart, Shield, ChevronRight, Loader2, 
@@ -434,9 +434,14 @@ export default function Welcome() {
                 <div className="flex items-center gap-2.5 text-slate-400">
                   <Logo size="sm" inverted />
                 </div>
-                <p className="text-sm text-slate-500 text-center sm:text-right">
-                  Independent service, not affiliated with the NHS. Data: OpenStreetMap contributors, NHS ODS, postcodes.io.
-                </p>
+                <div className="text-sm text-slate-500 text-center sm:text-right space-y-1">
+                  <p>Independent service, not affiliated with the NHS. Data: OpenStreetMap contributors, NHS ODS, postcodes.io.</p>
+                  <p>
+                    <Link to="/privacy" className="text-slate-300 hover:text-white underline">Privacy</Link>
+                    <span aria-hidden="true"> · </span>
+                    <Link to="/terms" className="text-slate-300 hover:text-white underline">Terms</Link>
+                  </p>
+                </div>
               </div>
             </footer>
           </motion.div>

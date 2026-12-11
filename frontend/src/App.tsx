@@ -4,6 +4,7 @@ import Welcome from './components/Welcome/Welcome';
 import Home from './components/Home/Home';
 import FacilityDetailsPage from './components/FacilityDetails/FacilityDetailsPage';
 import FavoritesPage from './components/Favorites/FavoritesPage';
+import { PrivacyPolicy, TermsOfUse } from './components/Legal/LegalPage';
 
 function App() {
   const { hasSeenWelcome } = useAppStore();
@@ -21,6 +22,8 @@ function App() {
         <Route path="/home" element={<Home />} /> {/* Direct access to Home */}
         <Route path="/facility/:id" element={<FacilityDetailsPage />} />
         <Route path="/favorites" element={<FavoritesPage />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfUse />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
