@@ -47,6 +47,9 @@ jobs:
             --geometry-types=point,linestring,polygon -o health.geojsonseq -O
 
       - name: Build tiles
+        env:
+          # Fill missing postcodes from postcodes.io (nearest postcode to each place)
+          FILL_POSTCODES: "1"
         run: |
           python3 scripts/build_health_tiles.py health.geojsonseq /tmp/health-data
           rm -rf frontend/public/health-data

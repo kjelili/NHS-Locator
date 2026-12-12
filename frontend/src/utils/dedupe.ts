@@ -63,8 +63,9 @@ type AddressCompare = 'same' | 'postcode' | 'conflict' | 'unknown';
 export function compareAddresses(a: Facility, b: Facility): AddressCompare {
   const na = houseNumber(a.location.address_line_1);
   const nb = houseNumber(b.location.address_line_1);
-  const pa = postcodeOf(a.location.postcode);
-  const pb = postcodeOf(b.location.postcode);
+  // An estimated postcode is just the nearest one: it can't tell two places apart
+  const pa = a.location.postcode_estimated ? '' : postcodeOf(a.location.postcode);
+  const pb = b.location.postcode_estimated ? '' : postcodeOf(b.location.postcode);
   const sa = streetOf(a.location.address_line_1);
   const sb = streetOf(b.location.address_line_1);
   if (na && nb) {
@@ -79,7 +80,8 @@ export function compareAddresses(a: Facility, b: Facility): AddressCompare {
   return 'unknown';
 }
 
-const hasAddress = (f: Facility) => !!(f.location.address_line_1 || f.location.postcode);
+const hasAddress = (f: Facility) =>
+  !!(f.location.address_line_1 || (f.location.postcode && !f.location.postcode_estimated));
 
 function metres(a: Facility, b: Facility): number {
   const rad = Math.PI / 180;

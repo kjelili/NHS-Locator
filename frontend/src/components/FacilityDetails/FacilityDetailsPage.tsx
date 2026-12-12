@@ -277,6 +277,11 @@ export default function FacilityDetailsPage() {
                       .join(', ')
                   }
                 </p>
+                {facility.location.postcode_estimated && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Postcode is the nearest one to this location on the map. Check the full address with the provider.
+                  </p>
+                )}
               </div>
             </div>
 

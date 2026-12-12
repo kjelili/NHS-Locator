@@ -36,6 +36,8 @@ export interface Location {
   city?: string;
   county?: string;
   postcode?: string;
+  /** Nearest postcode to the map position, not from the provider's own address */
+  postcode_estimated?: boolean;
   formatted_address?: string;
 }
 

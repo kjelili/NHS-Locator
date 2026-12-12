@@ -9,6 +9,7 @@
  */
 
 import { dedupeFacilities } from '../utils/dedupe';
+import { fillMissingPostcodes } from './postcodeFill';
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
 import { searchSnapshot } from './healthSnapshot';
@@ -1605,6 +1606,9 @@ export function parseOverpassResponse(
     const houseNumber = tags['addr:housenumber'];
     const city = tags['addr:city'] || tags['addr:town'] || tags['addr:suburb'] || '';
     const postcode = tags['addr:postcode'];
+    // Filled in from the nearest postcode when OSM had none (scripts/build_health_tiles.py)
+    const postcodeEstimated = tags['x:postcode_estimated'] === 'yes';
+    const cityEstimated = tags['x:city_estimated'] === 'yes';
     
     // Defibrillators rarely have names: describe where the cabinet is instead
     if (facilityType === 'defibrillator') {
@@ -1620,9 +1624,9 @@ export function parseOverpassResponse(
       // Priority: street address > area > postcode > generic
       if (street) {
         name = `${typeLabel} at ${houseNumber ? houseNumber + ' ' : ''}${street}`;
-      } else if (city) {
+      } else if (city && !cityEstimated) {
         name = `${city} ${typeLabel}`;
-      } else if (postcode) {
+      } else if (postcode && !postcodeEstimated) {
         name = `${typeLabel} (${postcode})`;
       } else {
         // Skip facilities with no name and no address - low quality data
@@ -1653,6 +1657,7 @@ export function parseOverpassResponse(
         address_line_1: [houseNumber, street].filter(Boolean).join(' ') || undefined,
         city: city || undefined,
         postcode: postcode || undefined,
+        ...(postcode && postcodeEstimated ? { postcode_estimated: true } : {}),
         formatted_address: formattedAddress,
       },
       distance_km: Math.round(distance * 100) / 100,
@@ -1733,6 +1738,9 @@ class RealDataService {
    * NHS register (ODS), then Google Places. Used for fresh AND cached results.
    */
   private async enrichPhones(facilities: Facility[], latitude: number, longitude: number): Promise<Facility[]> {
+    // Postcodes for the listings people will see first, where the map data has none
+    facilities = [...await fillMissingPostcodes(facilities.slice(0, 20)), ...facilities.slice(20)];
+    for (const f of facilities.slice(0, 20)) if (f.location.postcode_estimated) facilityCache.set(f.id, f);
     // Defibrillators have no phone numbers to look up
     if (facilities.length && facilities.every(f => f.type === 'defibrillator')) return facilities;
     // Numbers already found in this session (cache hits return pre-enrichment copies)

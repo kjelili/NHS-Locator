@@ -67,3 +67,34 @@ def test_build_keeps_defibrillators_and_flags_them():
             aed = next(e for e in json.load(f)["elements"] if e["id"] == 5)
         assert aed["tags"]["defibrillator:location"] == "On the wall by the main door"
         assert aed["tags"]["access"] == "yes" and "survey:date" not in aed["tags"]
+
+
+def test_fill_postcodes_marks_estimates_and_survives_failures():
+    from build_health_tiles import fill_postcodes
+    els = [
+        {"type": "node", "id": 1, "lat": 54.97, "lon": -1.61, "tags": {"amenity": "pharmacy", "addr:postcode": "NE1 7XF"}},
+        {"type": "node", "id": 2, "lat": 54.97, "lon": -1.64, "tags": {"amenity": "pharmacy", "addr:street": "West Road"}},
+        {"type": "way", "id": 3, "center": {"lat": 51.5, "lon": -0.12}, "tags": {"amenity": "dentist"}},
+        {"type": "node", "id": 4, "lat": 60.0, "lon": -20.0, "tags": {"amenity": "pharmacy"}},  # at sea: no hit
+    ]
+    calls = []
+
+    def fake(points):
+        calls.append(points)
+        table = {(54.97, -1.64): {"postcode": "NE4 9PY", "admin_district": "Newcastle upon Tyne"},
+                 (51.5, -0.12): {"postcode": "SW1A 2JR", "admin_district": "Westminster"}}
+        return [table.get(p) for p in points]
+
+    stats = fill_postcodes(els, lookup=fake, batch=2)
+    assert stats == {"missing": 3, "filled": 2, "failed": 0}
+    assert all(len(c) <= 2 for c in calls)
+    assert els[0]["tags"]["addr:postcode"] == "NE1 7XF" and "x:postcode_estimated" not in els[0]["tags"]
+    assert els[1]["tags"]["addr:postcode"] == "NE4 9PY" and els[1]["tags"]["x:postcode_estimated"] == "yes"
+    assert els[1]["tags"]["addr:city"] == "Newcastle upon Tyne"
+    assert els[2]["tags"]["addr:postcode"] == "SW1A 2JR"
+    assert "addr:postcode" not in els[3]["tags"]
+
+    def broken(points):
+        raise OSError("network down")
+    more = [{"type": "node", "id": 9, "lat": 1.0, "lon": 1.0, "tags": {}}]
+    assert fill_postcodes(more, lookup=broken, retries=0) == {"missing": 1, "filled": 0, "failed": 1}

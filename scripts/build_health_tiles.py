@@ -18,6 +18,9 @@ import math
 import os
 import shutil
 import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 TILE_LAT = 0.2   # ~22 km
@@ -32,6 +35,8 @@ KEEP_TAGS = {
     "addr:housenumber", "addr:street", "addr:suburb", "addr:town", "addr:city", "addr:postcode",
     # defibrillators
     "defibrillator:location", "access", "indoor",
+    # filled in from postcodes.io when OSM has no postcode (see fill_postcodes)
+    "x:postcode_estimated", "x:city_estimated",
 }
 
 # Optional data sets the app checks for before trusting the snapshot for them
@@ -91,11 +96,76 @@ def osm_identity(feature: dict):
     return None
 
 
+POSTCODES_IO = "https://api.postcodes.io/postcodes"
+USER_AGENT = "MyCareLocator snapshot builder (+https://www.mycarelocator.com)"
+
+
+def postcodes_io_bulk(points):
+    """Nearest postcode for each (lat, lon), via postcodes.io bulk reverse geocoding
+    (max 100 points per request). Returns one result dict or None per point."""
+    body = json.dumps({"geolocations": [
+        {"longitude": lon, "latitude": lat, "radius": 300, "limit": 1} for lat, lon in points
+    ]}).encode()
+    req = urllib.request.Request(POSTCODES_IO, data=body, method="POST",
+                                 headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.load(resp)
+    out = []
+    for item in data.get("result") or []:
+        hits = (item or {}).get("result") or []
+        out.append(hits[0] if hits else None)
+    return out
+
+
+def element_point(el):
+    if "lat" in el:
+        return el["lat"], el["lon"]
+    return el["center"]["lat"], el["center"]["lon"]
+
+
+def fill_postcodes(elements, lookup=postcodes_io_bulk, batch=100, workers=4, retries=2):
+    """Give elements without addr:postcode the nearest postcode (marked as estimated,
+    so the app can say so and won't use it to tell duplicates apart). Never raises:
+    a failed batch just leaves those elements without a postcode."""
+    todo = [e for e in elements if not e["tags"].get("addr:postcode")]
+    batches = [todo[i:i + batch] for i in range(0, len(todo), batch)]
+
+    def run(chunk):
+        for attempt in range(retries + 1):
+            try:
+                return chunk, lookup([element_point(e) for e in chunk])
+            except Exception as exc:  # network, HTTP 5xx, bad JSON
+                if attempt == retries:
+                    print(f"postcodes.io batch failed: {exc}", file=sys.stderr)
+                    return chunk, None
+                time.sleep(2 * (attempt + 1))
+
+    filled = failed = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for chunk, hits in pool.map(run, batches):
+            if hits is None or len(hits) != len(chunk):
+                failed += len(chunk)
+                continue
+            for el, hit in zip(chunk, hits):
+                if not hit or not hit.get("postcode"):
+                    continue
+                tags = el["tags"]
+                tags["addr:postcode"] = hit["postcode"]
+                tags["x:postcode_estimated"] = "yes"
+                place = hit.get("admin_district")
+                if place and not any(tags.get(k) for k in ("addr:city", "addr:town", "addr:suburb")):
+                    tags["addr:city"] = place
+                    tags["x:city_estimated"] = "yes"
+                filled += 1
+    return {"missing": len(todo), "filled": filled, "failed": failed}
+
+
 def tile_key(lat: float, lon: float) -> str:
     return f"{math.floor(lat / TILE_LAT)}_{math.floor(lon / TILE_LON)}"
 
 
-def build(src_path: str, out_dir: str) -> dict:
+def build(src_path: str, out_dir: str, fill=None) -> dict:
+    """fill: a postcode-filling function (fill_postcodes in production), or None."""
     tiles: dict = {}
     seen = set()
     total = 0
@@ -124,6 +194,12 @@ def build(src_path: str, out_dir: str) -> dict:
             tiles.setdefault(tile_key(lat, lon), []).append(el)
             total += 1
 
+    postcode_stats = None
+    if fill:
+        postcode_stats = fill([el for els in tiles.values() for el in els])
+        print(f"Postcodes: {postcode_stats['filled']} of {postcode_stats['missing']} missing filled "
+              f"({postcode_stats['failed']} failed)")
+
     tiles_dir = os.path.join(out_dir, "tiles")
     if os.path.isdir(tiles_dir):
         shutil.rmtree(tiles_dir)
@@ -140,6 +216,7 @@ def build(src_path: str, out_dir: str) -> dict:
         "tile_lon": TILE_LON,
         "count": total,
         "includes": INCLUDES,
+        "postcodes_filled": postcode_stats["filled"] if postcode_stats else 0,
         "tiles": sorted(tiles),
     }
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:
@@ -150,7 +227,8 @@ def build(src_path: str, out_dir: str) -> dict:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    result = build(sys.argv[1], sys.argv[2])
+    use_fill = os.environ.get("FILL_POSTCODES") == "1"
+    result = build(sys.argv[1], sys.argv[2], fill=fill_postcodes if use_fill else None)
     print(f"Wrote {result['count']} facilities in {len(result['tiles'])} tiles")
     if result["count"] < 1000:
         sys.exit("Suspiciously few facilities; refusing to publish this snapshot")

@@ -97,3 +97,12 @@ describe('dedupeFacilities', () => {
     expect(names(out)).toEqual(['Lloyds', 'Rowlands']);
   });
 });
+
+describe('estimated postcodes', () => {
+  it("an estimated postcode can't split a real duplicate", () => {
+    const a = fac('Boots', 0, { postcode: 'NE1 7XF' });
+    const b = fac('Boots', 30, { postcode: 'NE1 7XR' });
+    b.location.postcode_estimated = true;
+    expect(isDuplicate(a, b)).toBe(true);
+  });
+});
