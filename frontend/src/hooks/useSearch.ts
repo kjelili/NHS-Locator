@@ -226,7 +226,11 @@ export function useSearch(): UseSearchReturn {
 
       const response = await searchApi.search(searchParams);
 
-      setResults(prev => [...prev, ...response.facilities]);
+      // Never show the same place twice when appending a page
+      setResults(prev => {
+        const ids = new Set(prev.map(f => f.id));
+        return [...prev, ...response.facilities.filter(f => !ids.has(f.id))];
+      });
       setPage(nextPage);
       setHasMore(response.has_more);
     } catch (err) {

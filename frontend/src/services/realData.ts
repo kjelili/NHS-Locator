@@ -8,6 +8,7 @@
  * - postcodes.io - UK postcode lookup
  */
 
+import { dedupeFacilities } from '../utils/dedupe';
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
 import { searchSnapshot } from './healthSnapshot';
@@ -1164,6 +1165,21 @@ export function splitDefibrillators<T extends { tags?: Record<string, string> }>
   });
 }
 
+const PHARMACY_BRANDS = /pharmac|chemist|\bboots\b|\blloyds\b|\bcohens\b|\bwell\b|rowlands|day lewis|jhoots|numark|medical hall|\bpharma/;
+
+/**
+ * shop=chemist is a drugstore in OpenStreetMap. Without a dispensing or pharmacy
+ * tag, or a pharmacy brand, it isn't an NHS pharmacy (Savers, most Superdrug).
+ */
+export function isDrugstoreOnly(tags: Record<string, string>): boolean {
+  if (tags.shop !== 'chemist') return false;
+  if (tags.amenity === 'pharmacy' || tags.healthcare === 'pharmacy' || tags.dispensing === 'yes') return false;
+  if (tags.amenity === 'clinic' || tags.amenity === 'doctors' || tags.amenity === 'dentist') return false;
+  if (tags.emergency === 'defibrillator') return false;
+  const label = `${tags.name || ''} ${tags.brand || ''} ${tags.operator || ''}`.toLowerCase();
+  return !PHARMACY_BRANDS.test(label);
+}
+
 export function mapOSMTypeToFacilityType(tags: Record<string, string>): FacilityType {
   const amenity = (tags.amenity || '').toLowerCase();
   const healthcare = (tags.healthcare || '').toLowerCase();
@@ -1196,25 +1212,25 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
   }
 
   // === PRIMARY CARE ===
-  
-  // Pharmacy - check multiple indicators
-  if (amenity === 'pharmacy' || healthcare === 'pharmacy' || shop === 'chemist' ||
-      name.includes('pharmacy') || name.includes('chemist') || name.includes('boots') ||
-      name.includes('lloyds pharmacy') || name.includes('superdrug')) {
-    return 'pharmacy';
-  }
-  
-  // Dentist - check multiple indicators
-  if (amenity === 'dentist' || healthcare === 'dentist' || 
-      name.includes('dental') || name.includes('dentist') || name.includes('orthodont')) {
-    return 'dental';
-  }
-  
-  // Optician - check for eye care
-  if (amenity === 'optician' || shop === 'optician' || healthcare === 'optometrist' ||
-      name.includes('optician') || name.includes('optometrist') || name.includes('specsavers') ||
+  // Explicit tags win over brand names ("Boots Opticians" is shop=optician, not a pharmacy).
+  const opticianTag = amenity === 'optician' || shop === 'optician' || healthcare === 'optometrist';
+  const pharmacyTag = amenity === 'pharmacy' || healthcare === 'pharmacy' || shop === 'chemist';
+  const dentistTag = amenity === 'dentist' || healthcare === 'dentist';
+  if (opticianTag && (!pharmacyTag || /optic|optom|\beye/.test(name))) return 'optician';
+  if (dentistTag) return 'dental';
+  if (pharmacyTag) return 'pharmacy';
+
+  // No explicit tag: fall back to the name
+  if (name.includes('optician') || name.includes('optometrist') || name.includes('specsavers') ||
       name.includes('vision express') || name.includes('eye care') || name.includes('eyecare')) {
     return 'optician';
+  }
+  if (name.includes('dental') || name.includes('dentist') || name.includes('orthodont')) {
+    return 'dental';
+  }
+  if (name.includes('pharmacy') || name.includes('chemist') || name.includes('boots') ||
+      name.includes('lloyds pharmacy')) {
+    return 'pharmacy';
   }
 
   // === URGENT & EMERGENCY CARE ===
@@ -1305,7 +1321,7 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
   // === CARE SERVICES ===
   
   // Nursing Home
-  if (social === 'nursing_home' || amenity === 'nursing_home' ||
+  if (social === 'nursing_home' || amenity === 'nursing_home' || healthcare === 'nursing_home' ||
       name.includes('nursing home') || name.includes('nursing care')) {
     return 'nursing_home';
   }
@@ -1318,11 +1334,21 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
   }
   
   // === PRIMARY CARE (Default checks) ===
-  
-  // GP Surgery / Medical Centre - most common type, comprehensive check
+
+  // GP by explicit tag
   if (healthcare === 'doctor' || healthcare === 'doctors' || healthcare === 'gp' ||
-      healthcare === 'centre' || healthcare === 'center' ||
-      amenity === 'doctors' || amenity === 'doctor' ||
+      amenity === 'doctors' || amenity === 'doctor') {
+    return 'gp_surgery';
+  }
+
+  // Other specific healthcare (physio, podiatry, alternative medicine, hospices...) is a
+  // clinic, never a GP, even if it's called a "health centre" or "surgery".
+  if (healthcare && !['centre', 'center', 'yes', 'clinic'].includes(healthcare)) {
+    return 'clinic';
+  }
+
+  // GP Surgery / Medical Centre by name
+  if (healthcare === 'centre' || healthcare === 'center' ||
       speciality.includes('general') ||
       name.includes('surgery') || name.includes('medical centre') || name.includes('medical center') ||
       name.includes('health centre') || name.includes('health center') ||
@@ -1339,8 +1365,8 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
     return 'clinic';
   }
 
-  // Default to GP surgery for unclassified healthcare facilities
-  return 'gp_surgery';
+  // Anything else is a clinic: calling an unknown place a GP surgery would mislead
+  return 'clinic';
 }
 
 /**
@@ -1514,7 +1540,7 @@ function buildOverpassQuery(lat: number, lon: number, radiusMeters: number, _fac
 /**
  * Parse Overpass API response into Facility objects
  */
-function parseOverpassResponse(
+export function parseOverpassResponse(
   data: { elements: Array<{
     id: number;
     lat?: number;
@@ -1565,6 +1591,8 @@ function parseOverpassResponse(
     // Skip things that aren't health services (e.g. roads tagged emergency=yes)
     if (!tags.amenity && !tags.healthcare && !tags.shop &&
         tags.emergency !== 'ambulance_station' && tags.emergency !== 'defibrillator') continue;
+    // Drugstores without a pharmacy aren't health services
+    if (isDrugstoreOnly(tags)) continue;
 
     const facilityType = mapOSMTypeToFacilityType(tags);
     
@@ -1632,6 +1660,7 @@ function parseOverpassResponse(
       is_open: isOpen,
       opening_hours_raw: tags.opening_hours,
       phone: tags.phone || tags['contact:phone'],
+      website: tags.website || tags['contact:website'],
       key_services: extractServices(tags, facilityType),
       nhs_url: tags.nhs_url,
       // Mark if this facility needs name enrichment
@@ -1639,13 +1668,15 @@ function parseOverpassResponse(
     } as Facility & { _needsNameEnrichment?: boolean };
 
     facilities.push(facility);
-    facilityCache.set(id, facility);
   }
 
-  // Sort by distance
-  facilities.sort((a, b) => (a.distance_km || 0) - (b.distance_km || 0));
+  // The same place is often mapped twice (a point and its building outline,
+  // or a shop and its pharmacy counter): show it once.
+  const unique = dedupeFacilities(facilities);
+  for (const f of unique) facilityCache.set(f.id, f);
 
-  return facilities;
+  unique.sort((a, b) => (a.distance_km || 0) - (b.distance_km || 0));
+  return unique;
 }
 
 /**

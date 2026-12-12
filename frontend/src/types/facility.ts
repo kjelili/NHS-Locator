@@ -76,6 +76,7 @@ export interface Facility {
   distance_miles?: number;
   is_open?: boolean;
   phone?: string;
+  website?: string;
   rating?: number;
   total_reviews?: number;
   key_services: string[];

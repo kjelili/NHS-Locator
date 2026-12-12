@@ -5,7 +5,7 @@
  * they're unit-tested and share the app's classifier and hours logic.
  */
 import { TOWNS, type Town } from '../data/towns';
-import { mapOSMTypeToFacilityType, splitDefibrillators } from '../services/realData';
+import { parseOverpassResponse } from '../services/realData';
 import type { SnapshotElement } from '../services/healthSnapshot';
 import type { FacilityType } from '../types/facility';
 import { isOpenOnDayAt, opensOnDay, weeklyHours, type DayIndex } from '../utils/openingHours';
@@ -126,44 +126,34 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): num
   return 6371 * 2 * Math.asin(Math.sqrt(a));
 }
 
-/** Snapshot elements within the town's radius, as places. Unnamed services are dropped. */
+/**
+ * Snapshot elements within the town's radius, as places. Uses the app's own
+ * parser, so classification and duplicate merging match the live search.
+ * Places without a real name are dropped (defibrillators excepted).
+ */
 export function placesNear(elements: SnapshotElement[], town: Town): Place[] {
   const radius = town.radiusKm ?? DEFAULT_RADIUS_KM;
-  const seen = new Set<string>();
-  const out: Place[] = [];
-  for (const el of splitDefibrillators(elements)) {
-    const tags = el.tags ?? {};
+  const near = elements.filter((el) => {
     const lat = el.lat ?? el.center?.lat;
     const lon = el.lon ?? el.center?.lon;
-    if (lat === undefined || lon === undefined) continue;
-    const d = distanceKm(town.lat, town.lon, lat, lon);
-    if (d > radius) continue;
-    const type = mapOSMTypeToFacilityType(tags);
-    const where = tags['defibrillator:location'];
-    const name = type === 'defibrillator'
-      ? (tags.name || (where && where.length <= 80 ? `Defibrillator: ${where}` : 'Public defibrillator'))
-      : (tags.name || tags.brand);
-    if (!name) continue;
-    const key = `${type}|${name.toLowerCase()}|${lat.toFixed(4)}|${lon.toFixed(4)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const street = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
-    const address = [street, tags['addr:suburb'] || tags['addr:town'] || tags['addr:city'], tags['addr:postcode']]
-      .filter(Boolean).join(', ') || undefined;
-    out.push({
-      name, type, lat, lon,
-      distanceKm: Math.round(d * 10) / 10,
-      address,
-      phone: tags.phone || tags['contact:phone'],
-      website: tags.website || tags['contact:website'],
-      hoursRaw: tags.opening_hours,
-      extra: type === 'defibrillator'
-        ? [tags.access === 'yes' || tags.access === 'public' ? 'Public access' : tags.access ? 'Restricted access' : '',
-           tags.indoor === 'yes' ? 'Indoors' : tags.indoor === 'no' ? 'Outdoors' : ''].filter(Boolean).join(' · ') || undefined
-        : undefined,
-    });
-  }
-  return out.sort((a, b) => a.distanceKm - b.distanceKm);
+    return lat !== undefined && lon !== undefined && distanceKm(town.lat, town.lon, lat, lon) <= radius;
+  });
+  const facilities = parseOverpassResponse({ elements: near as Array<SnapshotElement & { id: number }> }, town.lat, town.lon);
+  return facilities
+    .filter((f) => f.type === 'defibrillator' || !(f as { _needsNameEnrichment?: boolean })._needsNameEnrichment)
+    .map((f) => ({
+      name: f.name,
+      type: f.type,
+      lat: f.location.latitude,
+      lon: f.location.longitude,
+      distanceKm: Math.round(distanceKm(town.lat, town.lon, f.location.latitude, f.location.longitude) * 10) / 10,
+      address: f.location.formatted_address || undefined,
+      phone: f.phone,
+      website: f.website,
+      hoursRaw: f.opening_hours_raw,
+      extra: f.type === 'defibrillator' && f.key_services?.length ? f.key_services.join(' · ') : undefined,
+    }))
+    .sort((x, y) => x.distanceKm - y.distanceKm);
 }
 
 export function selectFor(places: Place[], service: ServicePage): Place[] {

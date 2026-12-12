@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapOSMTypeToFacilityType, splitDefibrillators } from './realData';
+import { mapOSMTypeToFacilityType, splitDefibrillators, isDrugstoreOnly } from './realData';
 
 describe('mapOSMTypeToFacilityType', () => {
   it('treats only hospitals/clinics with emergency=yes as A&E', () => {
@@ -69,5 +69,28 @@ describe('sexual health and blood donation', () => {
     expect(mapOSMTypeToFacilityType({ healthcare: 'blood_donation', name: 'Newcastle Donor Centre' })).toBe('blood_donation');
     expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Blood Donor Centre' })).toBe('blood_donation');
     expect(mapOSMTypeToFacilityType({ amenity: 'hospital', name: 'Freeman Hospital Transplant Unit' })).not.toBe('blood_donation');
+  });
+});
+
+describe('tags win over brand names; no false GPs; drugstores', () => {
+  it('Boots Opticians is an optician, not a pharmacy', () => {
+    expect(mapOSMTypeToFacilityType({ shop: 'optician', name: 'Boots Opticians', brand: 'Boots Opticians' })).toBe('optician');
+    expect(mapOSMTypeToFacilityType({ shop: 'optician', healthcare: 'pharmacy', name: 'Boots Opticians' })).toBe('optician');
+    expect(mapOSMTypeToFacilityType({ amenity: 'pharmacy', name: 'Boots' })).toBe('pharmacy');
+  });
+  it('alternative medicine, physio and podiatry are clinics, not GP surgeries', () => {
+    expect(mapOSMTypeToFacilityType({ healthcare: 'alternative', name: 'Everwell Chinese Medicine' })).toBe('clinic');
+    expect(mapOSMTypeToFacilityType({ healthcare: 'physiotherapist', name: 'Jesmond Health Centre Physio' })).toBe('clinic');
+    expect(mapOSMTypeToFacilityType({ healthcare: 'podiatrist', name: 'Foot Surgery Ltd' })).toBe('clinic');
+    expect(mapOSMTypeToFacilityType({ amenity: 'doctors', name: 'Elm Surgery' })).toBe('gp_surgery');
+    expect(mapOSMTypeToFacilityType({ healthcare: 'centre', name: 'Molineux Health Centre' })).toBe('gp_surgery');
+  });
+  it('drugstores without a pharmacy are left out', () => {
+    expect(isDrugstoreOnly({ shop: 'chemist', name: 'Savers' })).toBe(true);
+    expect(isDrugstoreOnly({ shop: 'chemist', name: 'Superdrug' })).toBe(true);
+    expect(isDrugstoreOnly({ shop: 'chemist', name: 'Superdrug', dispensing: 'yes' })).toBe(false);
+    expect(isDrugstoreOnly({ shop: 'chemist', name: 'Boots' })).toBe(false);
+    expect(isDrugstoreOnly({ shop: 'chemist', name: 'Pharmacy Express' })).toBe(false);
+    expect(isDrugstoreOnly({ amenity: 'pharmacy', name: 'Superdrug' })).toBe(false);
   });
 });
