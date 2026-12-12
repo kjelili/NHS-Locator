@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-11T22:02:51Z",
+ "generated_at": "2026-12-12T18:44:46Z",
  "source": "OpenStreetMap contributors (ODbL), via Geofabrik united-kingdom extract",
  "tile_lat": 0.2,
  "tile_lon": 0.3,
- "count": 75353,
+ "count": 75366,
  "includes": [
   "defibrillator"
  ],
