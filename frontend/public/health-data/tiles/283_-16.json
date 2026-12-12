@@ -1,1 +1,1 @@
-{"elements":[{"type":"node","id":12121872155,"tags":{"defibrillator:location":"Wall of station","emergency":"defibrillator","indoor":"no","opening_hours":"24/7"},"lat":56.68576,"lon":-4.57707}]}
+{"elements":[{"type":"node","id":12121872155,"tags":{"defibrillator:location":"Wall of station","emergency":"defibrillator","indoor":"no","opening_hours":"24/7","addr:postcode":"PH17 2QA","x:postcode_estimated":"yes","addr:city":"Perth and Kinross","x:city_estimated":"yes"},"lat":56.68576,"lon":-4.57707}]}

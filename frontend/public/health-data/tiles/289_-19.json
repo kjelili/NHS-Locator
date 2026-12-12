@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":210018774,"tags":{"amenity":"doctors","healthcare":"doctor","healthcare:speciality":"general"},"center":{"lat":57.83869,"lon":-5.5772}}]}
+{"elements":[{"type":"way","id":210018774,"tags":{"amenity":"doctors","healthcare":"doctor","healthcare:speciality":"general","addr:postcode":"IV22 2HZ","x:postcode_estimated":"yes","addr:city":"Highland","x:city_estimated":"yes"},"center":{"lat":57.83869,"lon":-5.5772}}]}

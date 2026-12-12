@@ -1,1 +1,1 @@
-{"elements":[{"type":"node","id":9704112493,"tags":{"defibrillator:location":"Building wall outside Port Askaig Ferry Terninal","emergency":"defibrillator","indoor":"no"},"lat":55.84827,"lon":-6.10509}]}
+{"elements":[{"type":"node","id":9704112493,"tags":{"defibrillator:location":"Building wall outside Port Askaig Ferry Terninal","emergency":"defibrillator","indoor":"no","addr:postcode":"PA46 7RD","x:postcode_estimated":"yes","addr:city":"Argyll and Bute","x:city_estimated":"yes"},"lat":55.84827,"lon":-6.10509}]}

@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":788968702,"tags":{"amenity":"doctors","name":"Health Center"},"center":{"lat":58.41634,"lon":-6.4358}}]}
+{"elements":[{"type":"way","id":788968702,"tags":{"amenity":"doctors","name":"Health Center","addr:postcode":"HS2 0RU","x:postcode_estimated":"yes","addr:city":"Na h-Eileanan Siar","x:city_estimated":"yes"},"center":{"lat":58.41634,"lon":-6.4358}}]}

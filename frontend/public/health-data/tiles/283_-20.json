@@ -1,1 +1,1 @@
-{"elements":[{"type":"way","id":503546780,"tags":{"amenity":"clinic","name":"Acharacle Medical Practice"},"center":{"lat":56.74867,"lon":-5.80587}}]}
+{"elements":[{"type":"way","id":503546780,"tags":{"amenity":"clinic","name":"Acharacle Medical Practice","addr:postcode":"PH36 4JU","x:postcode_estimated":"yes","addr:city":"Highland","x:city_estimated":"yes"},"center":{"lat":56.74867,"lon":-5.80587}}]}

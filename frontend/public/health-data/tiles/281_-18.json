@@ -1,1 +1,1 @@
-{"elements":[{"type":"node","id":9464366943,"tags":{"amenity":"telephone","defibrillator:location":"inside old red phone box, Eredine","emergency":"defibrillator"},"lat":56.23293,"lon":-5.27813}]}
+{"elements":[{"type":"node","id":9464366943,"tags":{"amenity":"telephone","defibrillator:location":"inside old red phone box, Eredine","emergency":"defibrillator","addr:postcode":"PA33 1BS","x:postcode_estimated":"yes","addr:city":"Argyll and Bute","x:city_estimated":"yes"},"lat":56.23293,"lon":-5.27813}]}
