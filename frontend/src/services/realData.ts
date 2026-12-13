@@ -10,7 +10,7 @@
 
 import { dedupeFacilities } from '../utils/dedupe';
 import { fillMissingPostcodes } from './postcodeFill';
-import { applyNHSRecord, findMatchingNHSService, geocodeServicePostcodes } from './nhsMatch';
+import { applyNHSRecord, enrichFromODS, findMatchingNHSService, geocodeServicePostcodes } from './nhsMatch';
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
 import { searchSnapshot } from './healthSnapshot';
@@ -310,122 +310,7 @@ const CORS_PROXIES = [
   'https://api.codetabs.com/v1/proxy?quest=',
 ];
 
-/**
- * Search NHS ODS (Organisation Data Service) - official NHS data
- * This API is free and doesn't require CORS proxies
- */
-async function searchNHSODS(
-  latitude: number,
-  longitude: number,
-  orgType: string
-): Promise<NHSServiceResult[]> {
-  try {
-    // NHS ODS API role codes
-    const roleCodeMap: Record<string, string[]> = {
-      'gp_surgery': ['RO76', 'RO177'], // GP practices
-      'pharmacy': ['RO182', 'RO181'], // Pharmacies
-      'dental': ['RO110'], // General dental practice (ODS has no phone numbers for these)
-      'hospital': ['RO197', 'RO198'], // Hospitals
-      'optician': ['RO167'], // Optical site
-    };
-    
-    const roleCodes = roleCodeMap[orgType] || roleCodeMap['gp_surgery'];
-    const results: NHSServiceResult[] = [];
-    
-    // Use postcodes.io to find nearby postcodes first
-    const nearbyPostcodes = await getNearbyPostcodes(latitude, longitude);
-    
-    if (nearbyPostcodes.length === 0) {
-      return [];
-    }
-    
-    console.log(`🏥 Searching NHS ODS for ${orgType} near ${nearbyPostcodes[0]}`);
-    
-    // Search ODS by postcode area
-    for (const postcode of nearbyPostcodes.slice(0, 3)) {
-      const postcodePrefix = postcode.split(' ')[0];
-      
-      for (const roleCode of roleCodes) {
-        try {
-          const url = `https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations?PostCode=${encodeURIComponent(postcodePrefix)}&Status=Active&PrimaryRoleId=${roleCode}&Limit=20`;
-          
-          const response = await fetch(url, {
-            headers: { 
-              'Accept': 'application/json',
-            },
-          });
-          
-          if (!response.ok) continue;
-          
-          const data = await response.json();
-          
-          if (data?.Organisations) {
-            for (const org of data.Organisations) {
-              // Get full details for each organisation
-              const detailsUrl = `https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations/${org.OrgId}`;
-              
-              try {
-                const detailsResponse = await fetch(detailsUrl, {
-                  headers: { 'Accept': 'application/json' },
-                });
-                
-                if (detailsResponse.ok) {
-                  const details = await detailsResponse.json();
-                  const orgDetails = details?.Organisation;
-                  
-                  if (orgDetails) {
-                    // ORD 2-0-0: the address is GeoLoc.Location { AddrLn1, AddrLn2, Town, County, PostCode }.
-                    // It has no coordinates; geocodeServicePostcodes places it at its postcode.
-                    const loc = orgDetails.GeoLoc?.Location || {};
-                    const contacts = orgDetails.Contacts?.Contact || [];
-                    const phone = contacts.find((c: any) => c.type === 'tel')?.value;
-                    
-                    results.push({
-                      OrganisationName: orgDetails.Name,
-                      Address1: loc.AddrLn1,
-                      Address2: loc.AddrLn2,
-                      City: loc.Town,
-                      County: loc.County,
-                      Postcode: loc.PostCode,
-                      Phone: phone,
-                    });
-                  }
-                }
-              } catch {
-                // Skip this org if we can't get details
-              }
-            }
-          }
-        } catch {
-          continue;
-        }
-      }
-    }
-    
-    console.log(`✅ NHS ODS returned ${results.length} organisations`);
-    return results;
-  } catch (error) {
-    console.warn('NHS ODS search error:', error);
-    return [];
-  }
-}
 
-/**
- * Get nearby postcodes using postcodes.io
- */
-async function getNearbyPostcodes(latitude: number, longitude: number): Promise<string[]> {
-  try {
-    const url = `${POSTCODES_API}/postcodes?lon=${longitude}&lat=${latitude}&limit=5`;
-    const response = await fetch(url);
-    
-    if (!response.ok) return [];
-    
-    const data = await response.json();
-    return data.result?.map((p: any) => p.postcode) || [];
-  } catch {
-    return [];
-  }
-}
 
 /**
  * Search Google for healthcare facility information
@@ -915,18 +800,8 @@ async function enrichFacilitiesWithNHSData(
     // Try NHS Directory first, then NHS ODS as backup
     const nhsServices = await searchNHSDirectory(latitude, longitude, type, 15);
     
-    // If NHS Directory returned few results, try ODS
-    if (nhsServices.length < 5) {
-      const odsServices = await searchNHSODS(latitude, longitude, type);
-      // Combine and deduplicate by postcode
-      const existingPostcodes = new Set(nhsServices.map(s => s.Postcode?.toLowerCase()));
-      for (const ods of odsServices) {
-        if (!ods.Postcode || !existingPostcodes.has(ods.Postcode.toLowerCase())) {
-          nhsServices.push(ods);
-        }
-      }
-    }
-    
+    // (NHS ODS records are looked up per postcode sector earlier, in enrichFromODS)
+
     // ODS records have no coordinates: place them at their postcode so matches can be checked by distance
     nhsDataByType.set(type, await geocodeServicePostcodes(nhsServices));
     // Small delay to avoid rate limiting
@@ -1629,7 +1504,9 @@ class RealDataService {
   private async enrichPhones(facilities: Facility[], latitude: number, longitude: number): Promise<Facility[]> {
     // Postcodes for the listings people will see first, where the map data has none
     facilities = [...await fillMissingPostcodes(facilities.slice(0, 20)), ...facilities.slice(20)];
-    for (const f of facilities.slice(0, 20)) if (f.location.postcode_estimated) facilityCache.set(f.id, f);
+    // NHS records for those listings: house numbers, real postcodes, phone numbers
+    facilities = [...await enrichFromODS(facilities.slice(0, 20)), ...facilities.slice(20)];
+    for (const f of facilities.slice(0, 20)) facilityCache.set(f.id, f);
     // Defibrillators have no phone numbers to look up
     if (facilities.length && facilities.every(f => f.type === 'defibrillator')) return facilities;
     // Numbers already found in this session (cache hits return pre-enrichment copies)

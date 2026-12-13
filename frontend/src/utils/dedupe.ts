@@ -50,7 +50,8 @@ function houseNumber(line?: string): HouseNumber | null {
   return { from: Math.min(from, to), to: Math.max(from, to), raw: `${m[1]}${(m[2] || '').toLowerCase()}` };
 }
 
-const streetOf = (line?: string) =>
+/** Street name without house number, normalised ("140 West Rd" → "westrd"). */
+export const streetOf = (line?: string) =>
   (line || '').toLowerCase()
     .replace(/^\s*\d+\s*[a-z]?(\s*[-–]\s*\d+\s*[a-z]?)?\b[\s,]*/, '')
     .replace(/\b(street|st|road|rd|avenue|ave|lane|ln)\b\.?/g, (w) => w[0] === 's' ? 'st' : w[0] === 'r' ? 'rd' : w[0] === 'a' ? 'ave' : 'ln')
