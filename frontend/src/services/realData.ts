@@ -10,6 +10,7 @@
 
 import { dedupeFacilities } from '../utils/dedupe';
 import { fillMissingPostcodes } from './postcodeFill';
+import { applyNHSRecord, findMatchingNHSService, geocodeServicePostcodes } from './nhsMatch';
 import { isOpenAt, weeklyHours } from '../utils/openingHours';
 import { fillPhonesFromGoogle, googlePhoneLookupEnabled } from './googlePhones';
 import { searchSnapshot } from './healthSnapshot';
@@ -292,89 +293,6 @@ async function searchNominatimHealthcare(
   }
 }
 
-/**
- * Find best matching NHS service for a facility
- */
-function findMatchingNHSService(
-  facility: Facility,
-  nhsServices: NHSServiceResult[]
-): NHSServiceResult | null {
-  if (!nhsServices.length) return null;
-  
-  const facilityName = facility.name.toLowerCase();
-  const facilityPostcode = facility.location.postcode?.toLowerCase();
-  const facilityLat = facility.location.latitude;
-  const facilityLon = facility.location.longitude;
-  
-  // Check if facility has a "real" name or a generated one
-  const hasGeneratedName = facilityName.includes(' at ') || 
-                           facilityName.match(/^\w+ (pharmacy|gp surgery|dental|hospital|optician)/i) ||
-                           facilityName.includes('(') && facilityName.includes(')');
-  
-  // For facilities with real names, try exact name match first
-  if (!hasGeneratedName) {
-    for (const service of nhsServices) {
-      const serviceName = (service.OrganisationName || '').toLowerCase();
-      if (serviceName === facilityName) {
-        return service;
-      }
-    }
-    
-    // Try partial name match for real names
-    for (const service of nhsServices) {
-      const serviceName = (service.OrganisationName || '').toLowerCase();
-      const facilityWords = facilityName.split(/\s+/).filter(w => w.length > 3);
-      const serviceWords = serviceName.split(/\s+/).filter(w => w.length > 3);
-      
-      const matchingWords = facilityWords.filter(w => 
-        serviceWords.some(sw => sw.includes(w) || w.includes(sw))
-      );
-      
-      if (matchingWords.length >= 2) {
-        return service;
-      }
-    }
-  }
-  
-  // Try postcode match (works for both real and generated names)
-  if (facilityPostcode) {
-    for (const service of nhsServices) {
-      const servicePostcode = (service.Postcode || '').toLowerCase();
-      if (servicePostcode && servicePostcode.replace(/\s/g, '') === facilityPostcode.replace(/\s/g, '')) {
-        return service;
-      }
-    }
-  }
-  
-  // Try address-based match for generated names
-  if (hasGeneratedName && facility.location.address_line_1) {
-    const facilityStreet = facility.location.address_line_1.toLowerCase();
-    for (const service of nhsServices) {
-      const serviceAddress = (service.Address1 || '').toLowerCase();
-      if (serviceAddress && facilityStreet.includes(serviceAddress.split(' ').slice(-2).join(' '))) {
-        return service;
-      }
-    }
-  }
-  
-  // Try distance-based match (closest facility within range)
-  // Use larger threshold for facilities with generated names
-  const distanceThreshold = hasGeneratedName ? 0.15 : 0.2; // 150m for generated, 200m for real
-  let closestService: NHSServiceResult | null = null;
-  let closestDistance = distanceThreshold;
-  
-  for (const service of nhsServices) {
-    if (service.Latitude && service.Longitude) {
-      const distance = calculateDistance(facilityLat, facilityLon, service.Latitude, service.Longitude);
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestService = service;
-      }
-    }
-  }
-  
-  return closestService;
-}
 
 // ============================================
 // WEB SCRAPING FOR PHONE NUMBERS
@@ -456,21 +374,20 @@ async function searchNHSODS(
                   const orgDetails = details?.Organisation;
                   
                   if (orgDetails) {
-                    const geoLoc = orgDetails.GeoLoc?.Location;
-                    const addr = orgDetails.GeoLoc?.Addr || {};
+                    // ORD 2-0-0: the address is GeoLoc.Location { AddrLn1, AddrLn2, Town, County, PostCode }.
+                    // It has no coordinates; geocodeServicePostcodes places it at its postcode.
+                    const loc = orgDetails.GeoLoc?.Location || {};
                     const contacts = orgDetails.Contacts?.Contact || [];
                     const phone = contacts.find((c: any) => c.type === 'tel')?.value;
                     
                     results.push({
                       OrganisationName: orgDetails.Name,
-                      Address1: addr.Line1,
-                      Address2: addr.Line2,
-                      City: addr.Town,
-                      County: addr.County,
-                      Postcode: addr.PostCode,
+                      Address1: loc.AddrLn1,
+                      Address2: loc.AddrLn2,
+                      City: loc.Town,
+                      County: loc.County,
+                      Postcode: loc.PostCode,
                       Phone: phone,
-                      Latitude: geoLoc?.latitude ? parseFloat(geoLoc.latitude) : undefined,
-                      Longitude: geoLoc?.longitude ? parseFloat(geoLoc.longitude) : undefined,
                     });
                   }
                 }
@@ -1010,7 +927,8 @@ async function enrichFacilitiesWithNHSData(
       }
     }
     
-    nhsDataByType.set(type, nhsServices);
+    // ODS records have no coordinates: place them at their postcode so matches can be checked by distance
+    nhsDataByType.set(type, await geocodeServicePostcodes(nhsServices));
     // Small delay to avoid rate limiting
     await new Promise(r => setTimeout(r, 200));
   }
@@ -1060,47 +978,18 @@ async function enrichFacilitiesWithNHSData(
       return { ...facility, phone: cachedPhone || facility.phone };
     }
     
-    // Try to find matching NHS service
+    // Try to find a matching NHS record: must be close by and have a matching name
     const nhsServices = nhsDataByType.get(facility.type) || [];
     const matchingService = findMatchingNHSService(facility, nhsServices);
-    
+
     if (matchingService) {
-      const phone = matchingService.Phone || null;
-      phoneCache.set(facility.id, phone);
-      
-      // Use NHS name if facility needs name enrichment or NHS name is more specific
-      const nhsName = matchingService.OrganisationName;
-      const shouldUpdateName = facilityWithMeta._needsNameEnrichment && nhsName;
-      
-      const newName = shouldUpdateName ? nhsName : facility.name;
-      console.log(`📞 Matched "${facility.name}" → "${newName}" | Phone: ${phone || 'N/A'}`);
-      
-      // Build better address from NHS data
-      const nhsAddress = [
-        matchingService.Address1,
-        matchingService.Address2,
-        matchingService.City,
-        matchingService.Postcode
-      ].filter(Boolean).join(', ');
-      
-      const result = {
-        ...facility,
-        name: newName,
-        phone: phone || facility.phone,
-        location: {
-          ...facility.location,
-          address_line_1: matchingService.Address1 || facility.location.address_line_1,
-          postcode: matchingService.Postcode || facility.location.postcode,
-          city: matchingService.City || facility.location.city,
-          formatted_address: nhsAddress || facility.location.formatted_address,
-        },
-      };
-      
-      // Remove the internal flag
+      const result = applyNHSRecord(facility, matchingService);
+      phoneCache.set(facility.id, result.phone || null);
+      console.log(`📞 Matched "${facility.name}" → "${matchingService.OrganisationName}"`);
       delete (result as Facility & { _needsNameEnrichment?: boolean })._needsNameEnrichment;
       return result;
     }
-    
+
     // No match found, cache as null to avoid re-lookup
     phoneCache.set(facility.id, null);
     

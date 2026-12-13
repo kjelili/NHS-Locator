@@ -125,7 +125,9 @@ async function lookupOne(places: google.maps.PlacesLibrary, f: Facility): Promis
   for (const p of found) {
     if (!p.nationalPhoneNumber || !p.location) continue;
     const dist = metresBetween(here, { lat: p.location.lat(), lng: p.location.lng() });
-    if (dist <= MAX_MATCH_METRES && namesLikelyMatch(f.name, p.displayName || '')) {
+    // An unnamed listing has only distance to go on, so it must be much closer
+    const limit = keyWords(f.name).size ? MAX_MATCH_METRES : 50;
+    if (dist <= limit && namesLikelyMatch(f.name, p.displayName || '')) {
       return p.nationalPhoneNumber;
     }
   }
