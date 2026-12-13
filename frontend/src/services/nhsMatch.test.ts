@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyNHSRecord, findMatchingNHSService, geocodeServicePostcodes, nhsNamesAgree, type NHSRecord } from './nhsMatch';
+import { applyNHSRecord, enrichFromODS, findMatchingNHSService, geocodeServicePostcodes, nhsNamesAgree, parseOrgDetail, postcodeSector, type NHSRecord } from './nhsMatch';
 import type { Facility } from '../types/facility';
 
 const nunsMoor = {
@@ -42,9 +42,9 @@ describe('NHS record matching', () => {
 });
 
 describe('applyNHSRecord', () => {
-  it('keeps the map address, swaps an estimated postcode for the real one, fills a missing phone', () => {
+  it('adds the house number on the same street, swaps an estimated postcode, fills a missing phone', () => {
     const out = applyNHSRecord(nunsMoor, { ...realNunsMoor, Postcode: 'NE4 9AX' });
-    expect(out.location.address_line_1).toBe('Nuns Moor Road');
+    expect(out.location.address_line_1).toBe('33 Nuns Moor Road');
     expect(out.location.postcode).toBe('NE4 9AX');
     expect(out.location.postcode_estimated).toBeUndefined();
     expect(out.phone).toBe('0191 273 0000');
@@ -54,6 +54,11 @@ describe('applyNHSRecord', () => {
     const out = applyNHSRecord(real, { ...realNunsMoor, Postcode: 'NE4 9AX' });
     expect(out.location.postcode).toBe('NE4 9AU');
     expect(out.phone).toBe('0191 111 1111');
+  });
+  it('never takes a house number from a different street, or replaces one we have', () => {
+    expect(applyNHSRecord(nunsMoor, { ...realNunsMoor, Address1: '12 FENHAM HALL DRIVE' }).location.address_line_1).toBe('Nuns Moor Road');
+    const numbered = { ...nunsMoor, location: { ...nunsMoor.location, address_line_1: '31 Nuns Moor Road' } } as Facility;
+    expect(applyNHSRecord(numbered, realNunsMoor).location.address_line_1).toBe('31 Nuns Moor Road');
   });
   it('fills a missing street in title case', () => {
     const bare = { ...nunsMoor, location: { latitude: 54.98, longitude: -1.64 } } as Facility;
@@ -68,5 +73,60 @@ describe('geocodeServicePostcodes', () => {
     expect(out[0]).toMatchObject({ Latitude: 54.98, Longitude: -1.647 });
     expect(out[1].Latitude).toBeUndefined();
     expect(await geocodeServicePostcodes(recs, async () => { throw new Error('down'); })).toBe(recs);
+  });
+});
+
+describe('postcode sectors', () => {
+  it('turns full postcodes into sectors and rejects partial ones', () => {
+    expect(postcodeSector('NE4 9QB')).toBe('NE4 9');
+    expect(postcodeSector('sw1a2aa')).toBe('SW1A 2');
+    expect(postcodeSector('NE4')).toBeNull();
+  });
+});
+
+describe('enrichFromODS (West Road, NE4 9QB)', () => {
+  const store: Record<string, string> = {};
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; },
+  };
+  const at = (name: string, lat: number, lon: number) => ({
+    id: name, name, type: 'pharmacy', key_services: [],
+    location: { latitude: lat, longitude: lon, address_line_1: 'West Road', city: 'Newcastle Upon Tyne', postcode: 'NE4 9QB', postcode_estimated: true },
+  }) as Facility;
+  const westRoad = at('West Road Pharmacy', 54.97614, -1.65587);
+  const westEnd = at('West End Pharmacy', 54.97625, -1.65647);
+  const detail = (name: string, line: string, tel: string) => ({ Organisation: { Name: name,
+    GeoLoc: { Location: { AddrLn1: line, Town: 'NEWCASTLE UPON TYNE', PostCode: 'NE4 9QB' } }, Contacts: { Contact: [{ type: 'tel', value: tel }] } } });
+  const urls: string[] = [];
+  const fetchJson = async (url: string) => {
+    urls.push(url);
+    if (url.includes('?PostCode=NE4%209')) return { Organisations: [
+      { OrgId: 'FF671', Name: 'WEST END PHARMACY' }, { OrgId: 'FXK64', Name: 'WEST ROAD PHARMACY' },
+      { OrgId: 'FCF54', Name: 'NUNS MOOR PHARMACY' }, { OrgId: 'FKG92', Name: 'LONNEN PHARMACY' }] };
+    if (url.endsWith('/FXK64')) return detail('WEST ROAD PHARMACY', '140 WEST ROAD', '01912 733304');
+    if (url.endsWith('/FF671')) return detail('WEST END PHARMACY', '168 WEST ROAD', '0191 273 5589');
+    return null;
+  };
+  const geocode = async (pcs: string[]) => pcs.map((q) => ({ query: q, result: { latitude: 54.9762, longitude: -1.6561 } }));
+
+  it('gives each pharmacy its own house number and phone', async () => {
+    const out = await enrichFromODS([westRoad, westEnd], fetchJson, geocode);
+    expect(out[0].location.formatted_address).toBe('140 West Road, Newcastle Upon Tyne, NE4 9QB');
+    expect(out[0].phone).toBe('01912 733304');
+    expect(out[1].location.formatted_address).toBe('168 West Road, Newcastle Upon Tyne, NE4 9QB');
+    expect(out[1].phone).toBe('0191 273 5589');
+    expect(out[0].location.postcode_estimated).toBeUndefined();
+  });
+  it('only fetches full records whose names match a listing, with one sector query', () => {
+    expect(urls.filter((u) => u.includes('?PostCode=')).length).toBe(1);
+    expect(urls.some((u) => u.endsWith('/FCF54') || u.endsWith('/FKG92'))).toBe(false);
+  });
+  it('reads the documented ORD detail format', () => {
+    expect(parseOrgDetail(detail('WEST ROAD PHARMACY', '140 WEST ROAD', '01912 733304'))).toMatchObject({ Address1: '140 WEST ROAD', Postcode: 'NE4 9QB', Phone: '01912 733304' });
+    expect(parseOrgDetail(null)).toBeNull();
+  });
+  it('leaves listings alone when the NHS directory is unreachable', async () => {
+    const out = await enrichFromODS([westRoad], async () => null, geocode);
+    expect(out[0]).toBe(westRoad);
   });
 });
