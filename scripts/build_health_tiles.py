@@ -40,7 +40,7 @@ KEEP_TAGS = {
     # filled in from postcodes.io when OSM has no postcode (see fill_postcodes)
     "x:postcode_estimated", "x:city_estimated",
     # sites added from NHS ODS (see nhs_urgent_sites)
-    "ref:ods", "x:source",
+    "ref:ods", "x:source", "x:checked", "description",
 }
 
 # Optional data sets the app checks for before trusting the snapshot for them
@@ -267,6 +267,43 @@ def nhs_urgent_sites(fetch=http_json, geocode=postcodes_io_lookup, workers=4):
         return []
 
 
+VERIFIED_URGENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "urgent_care_verified.json")
+
+
+def apply_verified_urgent(elements, verified, geocode=postcodes_io_lookup):
+    """Fill NHS urgent sites from hand-checked trust pages (phone, hours, street),
+    matched by postcode; add any site ODS doesn't list. Returns the new list.
+    Verified details win, since they come from the provider's own page."""
+    norm = lambda pc: (pc or "").upper().replace(" ", "")
+    by_pc = {norm(e["tags"].get("addr:postcode")): e for e in elements}
+    missing = [v for v in verified if norm(v["postcode"]) not in by_pc]
+    try:
+        where = geocode([v["postcode"].upper() for v in missing]) if missing else {}
+    except Exception as exc:
+        print(f"Verified urgent sites: geocoding failed ({exc}); adding none", file=sys.stderr)
+        where = {}
+    out = list(elements)
+    for v in verified:
+        tags = by_pc.get(norm(v["postcode"]), {}).get("tags")
+        if tags is None:
+            pos = where.get(v["postcode"].upper())
+            if not pos:
+                continue
+            el = {"type": "node", "id": 9_100_000_000_000 + zlib.crc32(v["postcode"].encode()),
+                  "lat": round(pos[0], 6), "lon": round(pos[1], 6),
+                  "tags": {"healthcare": "urgent_care", "name": v["name"], "addr:postcode": v["postcode"].upper()}}
+            out.append(el)
+            tags = el["tags"]
+        tags["name"] = v.get("name") or tags.get("name")
+        for key, tag in (("street", "addr:street"), ("city", "addr:city"), ("phone", "phone"),
+                         ("opening_hours", "opening_hours"), ("note", "description")):
+            if v.get(key):
+                tags[tag] = v[key]
+        tags["x:source"] = v["source"]
+        tags["x:checked"] = v["checked"]
+    return out
+
+
 def tile_key(lat: float, lon: float) -> str:
     return f"{math.floor(lat / TILE_LAT)}_{math.floor(lon / TILE_LON)}"
 
@@ -346,8 +383,14 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     use_fill = os.environ.get("FILL_POSTCODES") == "1"
     use_nhs = os.environ.get("ADD_NHS_URGENT") == "1"
+
+    def urgent_sites():
+        with open(VERIFIED_URGENT, encoding="utf-8") as f:
+            verified = json.load(f)["sites"]
+        return apply_verified_urgent(nhs_urgent_sites(), verified)
+
     result = build(sys.argv[1], sys.argv[2], fill=fill_postcodes if use_fill else None,
-                   extra_sites=nhs_urgent_sites if use_nhs else None)
+                   extra_sites=urgent_sites if use_nhs else None)
     print(f"Wrote {result['count']} facilities in {len(result['tiles'])} tiles")
     if result["count"] < 1000:
         sys.exit("Suspiciously few facilities; refusing to publish this snapshot")

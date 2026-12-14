@@ -1,0 +1,38 @@
+{
+  "_about": "Urgent care details checked by hand against official NHS trust pages. Applied by build_health_tiles.py after the NHS ODS sites are added: an entry fills in the site with the same postcode, or is added if ODS doesn't list it. Re-check each entry when its 'checked' date is a year old.",
+  "sites": [
+    {
+      "name": "Royal Victoria Infirmary Urgent Treatment Centre",
+      "street": "Queen Victoria Road",
+      "city": "Newcastle upon Tyne",
+      "postcode": "NE1 4LP",
+      "phone": "0191 282 0531",
+      "opening_hours": "Mo-Su 08:00-24:00",
+      "note": "Next to the RVI emergency department. No appointment needed.",
+      "source": "https://www.newcastle-hospitals.nhs.uk/hospitals/urgent-treatment-centres/",
+      "checked": "2026-12-14"
+    },
+    {
+      "name": "Ponteland Road Urgent Treatment Centre",
+      "street": "169 Ponteland Road",
+      "city": "Newcastle upon Tyne",
+      "postcode": "NE5 3AE",
+      "phone": "0191 271 9030",
+      "opening_hours": "Mo-Su 08:00-22:00",
+      "note": "Open every day of the year. X-ray on site. No appointment needed.",
+      "source": "https://www.newcastle-hospitals.nhs.uk/hospitals/urgent-treatment-centres/",
+      "checked": "2026-12-14"
+    },
+    {
+      "name": "Molineux Street Urgent Treatment Centre",
+      "street": "Molineux Street",
+      "city": "Newcastle upon Tyne",
+      "postcode": "NE6 1SG",
+      "phone": "0191 213 8568",
+      "opening_hours": "Mo-Su 08:00-20:00",
+      "note": "Open every day of the year. No appointment needed.",
+      "source": "https://www.newcastle-hospitals.nhs.uk/hospitals/urgent-treatment-centres/",
+      "checked": "2026-12-14"
+    }
+  ]
+}

@@ -94,3 +94,18 @@ describe('tags win over brand names; no false GPs; drugstores', () => {
     expect(isDrugstoreOnly({ amenity: 'pharmacy', name: 'Superdrug' })).toBe(false);
   });
 });
+
+describe('urgent care units at hospitals', () => {
+  it('a UTC or MIU named after its hospital is the unit, not the hospital', () => {
+    expect(mapOSMTypeToFacilityType({ healthcare: 'urgent_care', name: 'Royal Victoria Infirmary Urgent Treatment Centre' })).toBe('urgent_treatment_centre');
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Freeman Hospital Minor Injuries Unit' })).toBe('minor_injuries');
+    expect(mapOSMTypeToFacilityType({ healthcare: 'urgent_care', name: 'Newham NHS Urgent Care Centre' })).toBe('urgent_care');
+  });
+  it('the hospital itself stays a hospital', () => {
+    expect(mapOSMTypeToFacilityType({ amenity: 'hospital', name: 'Royal Victoria Infirmary' })).toBe('hospital');
+    expect(mapOSMTypeToFacilityType({ amenity: 'hospital', name: 'Hexham General Hospital Minor Injuries' })).toBe('hospital');
+  });
+  it('walk-in words only count as a whole phrase', () => {
+    expect(mapOSMTypeToFacilityType({ amenity: 'clinic', name: 'Walkington Clinic' })).not.toBe('walk_in_centre');
+  });
+});

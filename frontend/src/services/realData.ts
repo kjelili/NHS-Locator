@@ -1009,6 +1009,16 @@ export function mapOSMTypeToFacilityType(tags: Record<string, string>): Facility
     return 'a_and_e';
   }
   
+  // A unit with an urgent-care name is that unit even when it's at a hospital
+  // ("Royal Victoria Infirmary Urgent Treatment Centre"), unless it's tagged as the hospital itself.
+  if (amenity !== 'hospital' && healthcare !== 'hospital') {
+    if (name.includes('urgent treatment centre') || name.includes('urgent treatment center') ||
+        /\butc\b/.test(name) || healthcare === 'urgent_treatment_centre') return 'urgent_treatment_centre';
+    if (name.includes('minor injur') || /\bmiu\b/.test(name) || healthcare === 'minor_injuries') return 'minor_injuries';
+    if (/walk[- ]?in\b/.test(name) || healthcare === 'walk_in' || healthcare === 'walkin') return 'walk_in_centre';
+    if (name.includes('urgent care') || healthcare === 'urgent_care') return 'urgent_care';
+  }
+
   // Hospital - check multiple indicators
   if (amenity === 'hospital' || healthcare === 'hospital' || 
       name.includes('hospital') || name.includes('infirmary')) {
