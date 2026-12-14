@@ -98,3 +98,53 @@ def test_fill_postcodes_marks_estimates_and_survives_failures():
         raise OSError("network down")
     more = [{"type": "node", "id": 9, "lat": 1.0, "lon": 1.0, "tags": {}}]
     assert fill_postcodes(more, lookup=broken, retries=0) == {"missing": 1, "filled": 0, "failed": 1}
+
+
+def test_nhs_urgent_sites_filters_dedupes_and_names():
+    from build_health_tiles import nhs_urgent_sites, tidy_site_name
+    lists = {
+        "URGENT%20TREATMENT": [
+            {"OrgId": "RTDEN", "Name": "MOLINEUX URGENT TREATMENT CENTRE", "PostCode": "NE6 1SG", "PrimaryRoleId": "RO198"},
+            {"OrgId": "F8E3L", "Name": "MOLINEUX URGENT TREATMENT CENTRE", "PostCode": "NE6 1SG", "PrimaryRoleId": "RO198"},
+            {"OrgId": "C1O8X", "Name": "URGENT TREATMENT CENTRE", "PostCode": "AL7 4HQ", "PrimaryRoleId": "RO198"},
+        ],
+        "RO87": [
+            {"OrgId": "Y05671", "Name": "NEWCASTLE GP IN MOLINEUX WIC", "PostCode": "NE6 1SG", "PrimaryRoleId": "RO177"},
+            {"OrgId": "Y03375", "Name": "PONTELAND RD WIC", "PostCode": "NE5 3AE", "PrimaryRoleId": "RO177"},
+            {"OrgId": "Y04106", "Name": "WALK-IN CENTRE GP IN-HOURS", "PostCode": "NE9 6SX", "PrimaryRoleId": "RO177"},
+            {"OrgId": "Y04954", "Name": "TOTALLY NYY FOR PLT", "PostCode": "NE12 8EW", "PrimaryRoleId": "RO177"},
+            {"OrgId": "Y01110", "Name": "GATESHEAD WALK IN CENTRE", "PostCode": "NE9 6SX", "PrimaryRoleId": "RO177"},
+        ],
+    }
+    details = {
+        "RTDEN": {"Organisation": {"GeoLoc": {"Location": {"AddrLn1": "MOLINEUX STREET", "Town": "NEWCASTLE UPON TYNE"}}}},
+        "C1O8X": {"Organisation": {"GeoLoc": {"Location": {"Town": "WELWYN GARDEN CITY"}},
+                                   "Contacts": {"Contact": [{"type": "tel", "value": "01707 000000"}]}}},
+    }
+
+    def fake_fetch(url):
+        if "/organisations/" in url:
+            return details.get(url.rsplit("/", 1)[1], {})
+        for key, orgs in lists.items():
+            if key in url:
+                return {"Organisations": orgs}
+        return {"Organisations": []}
+
+    def fake_geocode(pcs):
+        return {pc: (54.97, -1.58) for pc in pcs if pc != "AL7 4HQ"} | {"AL7 4HQ": (51.8, -0.2)}
+
+    sites = nhs_urgent_sites(fetch=fake_fetch, geocode=fake_geocode, workers=1)
+    by_pc = {s["tags"]["addr:postcode"]: s for s in sites}
+    assert set(by_pc) == {"NE6 1SG", "NE5 3AE", "NE9 6SX", "AL7 4HQ"}  # one per postcode; PLT dropped
+    assert by_pc["NE6 1SG"]["tags"]["name"] == "Molineux Urgent Treatment Centre"  # trust site name wins
+    assert by_pc["NE6 1SG"]["tags"]["addr:street"] == "Molineux Street"
+    assert by_pc["NE5 3AE"]["tags"]["name"] == "Ponteland Road Walk-in Centre"
+    assert by_pc["NE9 6SX"]["tags"]["name"] == "Gateshead Walk In Centre"  # not the in-hours GP account
+    assert by_pc["AL7 4HQ"]["tags"]["name"] == "Urgent Treatment Centre, Welwyn Garden City"
+    assert by_pc["AL7 4HQ"]["tags"]["phone"] == "01707 000000"
+    assert all(s["tags"]["x:source"] == "nhs_ods" and s["tags"]["healthcare"] == "urgent_care" for s in sites)
+    assert tidy_site_name("SOHO WALK IN CENTRE (WIC)", "") == "Soho Walk In Centre"
+
+    def down(url):
+        raise OSError("ODS down")
+    assert nhs_urgent_sites(fetch=down, geocode=fake_geocode) == []
