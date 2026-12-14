@@ -63,11 +63,17 @@ jobs:
         run: |
           git config user.name "health-data-bot"
           git config user.email "health-data-bot@users.noreply.github.com"
-          git add frontend/public/health-data
+          # The data is rebuilt from scratch, so put it on top of the latest main
+          # rather than rebasing: another run, or a code push, may have landed
+          # while this one was building, and rebasing regenerated files conflicts.
+          rm -rf /tmp/new-health-data && cp -r frontend/public/health-data /tmp/new-health-data
+          git fetch origin main
+          git checkout -f -B main origin/main
+          rm -rf frontend/public/health-data && cp -r /tmp/new-health-data frontend/public/health-data
+          git add -A frontend/public/health-data
           # index.json always has a new timestamp; only commit when tiles changed
           if git diff --cached --quiet -- frontend/public/health-data/tiles; then
             echo "No facility changes"; exit 0
           fi
           git commit -m "Update UK health data snapshot"
-          git pull --rebase
-          git push
+          git push origin main
