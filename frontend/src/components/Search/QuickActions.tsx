@@ -31,7 +31,7 @@ const allQuickActions = [
   // Urgent & Emergency
   { id: 'a_and_e', label: 'A&E', fullLabel: 'A&E', icon: Siren, searchTerm: 'a_and_e',
     gradient: 'from-red-600 to-red-700', shadowColor: 'shadow-red-600/25' },
-  { id: 'walk_in', label: 'Walk-in', fullLabel: 'Walk-in', icon: Building2, searchTerm: 'walk_in_centre',
+  { id: 'walk_in', label: 'Walk-in', fullLabel: 'Walk-in', icon: Building2, searchTerm: 'urgent_care',
     gradient: 'from-orange-500 to-orange-600', shadowColor: 'shadow-orange-500/25' },
   { id: 'aed', label: 'Defib', fullLabel: 'Defibrillator', icon: HeartPulse, searchTerm: 'defibrillator',
     gradient: 'from-rose-500 to-red-600', shadowColor: 'shadow-rose-500/25' },
@@ -51,7 +51,8 @@ export default function QuickActions({ onQuickSearch, isLoading }: QuickActionsP
   const handleSearch = async (actionId: string, searchTerm: string) => {
     setLoadingId(actionId);
     try {
-      await onQuickSearch(searchTerm, selectedRadius);
+      // Show the spinner long enough to see, even when results come back instantly
+      await Promise.all([onQuickSearch(searchTerm, selectedRadius), new Promise((r) => setTimeout(r, 400))]);
     } finally {
       setLoadingId(null);
     }

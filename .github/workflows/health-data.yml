@@ -50,6 +50,8 @@ jobs:
         env:
           # Fill missing postcodes from postcodes.io (nearest postcode to each place)
           FILL_POSTCODES: "1"
+          # Add urgent treatment / walk-in centres from NHS ODS (thin in OpenStreetMap)
+          ADD_NHS_URGENT: "1"
         run: |
           python3 scripts/build_health_tiles.py health.geojsonseq /tmp/health-data
           rm -rf frontend/public/health-data

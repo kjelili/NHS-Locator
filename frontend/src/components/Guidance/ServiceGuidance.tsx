@@ -76,8 +76,9 @@ export default function ServiceGuidance({ services, onSearch, onOpenPharmacyFirs
             can book you in.
           </p>
           <p className="mt-1.5 text-sm text-slate-700">
-            Our map data doesn't list every urgent treatment centre yet. NHS 111 can tell you which one near you
-            is open now.
+            Opening hours vary, and some centres ask you to call NHS 111 first. NHS 111 can tell you which one
+            near you is open now, or use the{' '}
+            <a className="underline" href="https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/find-urgent-and-emergency-care-services" target="_blank" rel="noopener noreferrer">NHS urgent care finder</a>.
           </p>
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <a href="tel:111" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold px-4 py-3">

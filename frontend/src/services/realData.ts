@@ -1246,6 +1246,8 @@ const ON_REQUEST_TYPES = new Set<string>(['defibrillator']);
 /** Searching for a group type also returns its member types. */
 const TYPE_GROUPS: Partial<Record<string, string[]>> = {
   urgent_care: ['urgent_care', 'urgent_treatment_centre', 'minor_injuries', 'walk_in_centre'],
+  // Most walk-in centres are now urgent treatment centres: a walk-in search finds them all
+  walk_in_centre: ['walk_in_centre', 'urgent_care', 'urgent_treatment_centre', 'minor_injuries'],
 };
 
 function matchesType(type: string, requested?: string): boolean {

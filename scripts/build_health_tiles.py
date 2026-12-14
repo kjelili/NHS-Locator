@@ -17,8 +17,10 @@ import json
 import math
 import os
 import shutil
+import re
 import sys
 import time
+import zlib
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -37,6 +39,8 @@ KEEP_TAGS = {
     "defibrillator:location", "access", "indoor",
     # filled in from postcodes.io when OSM has no postcode (see fill_postcodes)
     "x:postcode_estimated", "x:city_estimated",
+    # sites added from NHS ODS (see nhs_urgent_sites)
+    "ref:ods", "x:source",
 }
 
 # Optional data sets the app checks for before trusting the snapshot for them
@@ -160,12 +164,116 @@ def fill_postcodes(elements, lookup=postcodes_io_bulk, batch=100, workers=4, ret
     return {"missing": len(todo), "filled": filled, "failed": failed}
 
 
+ORD = "https://directory.spineservices.nhs.uk/ORD/2-0-0/organisations"
+# Urgent treatment centres, walk-in centres and minor injuries units are thin in
+# OpenStreetMap (none in the North East), so add them from NHS ODS (England).
+URGENT_QUERIES = [
+    "Name=URGENT%20TREATMENT", "Name=URGENT%20CARE", "Name=WALK%20IN", "Name=WALK-IN",
+    "Name=WIC", "Name=MINOR%20INJUR", "NonPrimaryRoleId=RO87",
+]
+URGENT_NAME = re.compile(r"URGENT TREATMENT|URGENT CARE|WALK[ -]?IN|\bWIC\b|MINOR INJUR")
+# Prescribing accounts and in-hours GP services that aren't places to turn up to
+NOT_A_SITE = re.compile(r"IN[- ]HOURS|\bPLT\b|OUT OF HOURS|\bOOH\b|PRESCRIB|PHARMACY|DENTAL|\bGP\b(?!.*WIC)|\bCCG\b|\bICB\b|DIRECTORATE|CORPORATE")
+SITE_ROLES = ("RO198", "RO176")  # NHS trust sites and independent-sector sites have the public names
+
+
+def http_json(url, data=None):
+    req = urllib.request.Request(url, data=data, headers={
+        "Accept": "application/json", "User-Agent": USER_AGENT,
+        **({"Content-Type": "application/json"} if data else {})})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
+
+
+def postcodes_io_lookup(postcodes):
+    """{postcode: (lat, lon)} for up to 100 postcodes per request."""
+    out = {}
+    for i in range(0, len(postcodes), 100):
+        data = http_json("https://api.postcodes.io/postcodes",
+                         json.dumps({"postcodes": postcodes[i:i + 100]}).encode())
+        for row in data.get("result") or []:
+            r = (row or {}).get("result")
+            if r and r.get("latitude") is not None:
+                out[row["query"].upper()] = (r["latitude"], r["longitude"])
+    return out
+
+
+def tidy_site_name(name, town):
+    n = re.sub(r"\(WIC\)", "", name)
+    n = re.sub(r"\bWIC\b", "WALK-IN CENTRE", n)
+    n = re.sub(r"\bRD\b", "ROAD", n)
+    n = re.sub(r"\s+", " ", n).strip(" -")
+    n = " ".join(w.capitalize() if not re.match(r"^(NHS|UTC|MIU|UK)$", w) else w for w in n.split(" "))
+    n = re.sub(r"(?<=-)([a-z])", lambda m: m.group(1).upper(), n)  # Walk-In -> Walk-In
+    n = n.replace("Walk-In", "Walk-in")
+    if re.fullmatch(r"(Urgent Treatment Centre|Walk-in Centre|Minor Injuries Unit|Urgent Care Centre)", n) and town:
+        n = f"{n}, {town.title()}"
+    return n
+
+
+def nhs_urgent_sites(fetch=http_json, geocode=postcodes_io_lookup, workers=4):
+    """Active urgent treatment / walk-in / minor injuries sites from NHS ODS, as
+    snapshot elements. One per postcode (trust or independent sites preferred, as
+    those carry the public name). Never raises: returns [] if ODS is unavailable."""
+    try:
+        found = {}
+        for q in URGENT_QUERIES:
+            data = fetch(f"{ORD}?{q}&Status=Active&Limit=1000") or {}
+            for o in data.get("Organisations") or []:
+                name, pc = (o.get("Name") or "").upper(), (o.get("PostCode") or "").upper().strip()
+                if not pc or not URGENT_NAME.search(name) or NOT_A_SITE.search(name):
+                    continue
+                rank = (0 if o.get("PrimaryRoleId") in SITE_ROLES else 1,
+                        0 if "URGENT TREATMENT" in name else 1)
+                if pc not in found or rank < found[pc][0]:
+                    found[pc] = (rank, o)
+
+        def detail(o):
+            try:
+                return o, (fetch(f"{ORD}/{o['OrgId']}") or {}).get("Organisation") or {}
+            except Exception:
+                return o, {}
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            details = list(pool.map(detail, [v[1] for v in found.values()]))
+        where = geocode(sorted(found.keys()))
+        elements = []
+        for o, d in details:
+            pc = o["PostCode"].upper().strip()
+            if pc not in where:
+                continue
+            loc = (d.get("GeoLoc") or {}).get("Location") or {}
+            town = loc.get("Town") or ""
+            tags = {
+                "healthcare": "urgent_care",
+                "name": tidy_site_name(o["Name"], town),
+                "addr:postcode": pc,
+                "ref:ods": o["OrgId"],
+                "x:source": "nhs_ods",
+            }
+            if loc.get("AddrLn1"):
+                tags["addr:street"] = loc["AddrLn1"].title()
+            if town:
+                tags["addr:city"] = town.title()
+            tel = next((c.get("value") for c in ((d.get("Contacts") or {}).get("Contact") or []) if c.get("type") == "tel"), None)
+            if tel:
+                tags["phone"] = tel
+            lat, lon = where[pc]
+            elements.append({"type": "node", "id": 9_000_000_000_000 + zlib.crc32(o["OrgId"].encode()),
+                             "lat": round(lat, 6), "lon": round(lon, 6), "tags": tags})
+        return elements
+    except Exception as exc:
+        print(f"NHS urgent sites skipped: {exc}", file=sys.stderr)
+        return []
+
+
 def tile_key(lat: float, lon: float) -> str:
     return f"{math.floor(lat / TILE_LAT)}_{math.floor(lon / TILE_LON)}"
 
 
-def build(src_path: str, out_dir: str, fill=None) -> dict:
-    """fill: a postcode-filling function (fill_postcodes in production), or None."""
+def build(src_path: str, out_dir: str, fill=None, extra_sites=None) -> dict:
+    """fill: a postcode-filling function (fill_postcodes in production), or None.
+    extra_sites: a function returning extra elements (nhs_urgent_sites in production), or None."""
     tiles: dict = {}
     seen = set()
     total = 0
@@ -194,6 +302,14 @@ def build(src_path: str, out_dir: str, fill=None) -> dict:
             tiles.setdefault(tile_key(lat, lon), []).append(el)
             total += 1
 
+    nhs_added = 0
+    if extra_sites:
+        for el in extra_sites():
+            tiles.setdefault(tile_key(el["lat"], el["lon"]), []).append(el)
+            nhs_added += 1
+            total += 1
+        print(f"NHS urgent care sites added: {nhs_added}")
+
     postcode_stats = None
     if fill:
         postcode_stats = fill([el for els in tiles.values() for el in els])
@@ -215,7 +331,8 @@ def build(src_path: str, out_dir: str, fill=None) -> dict:
         "tile_lat": TILE_LAT,
         "tile_lon": TILE_LON,
         "count": total,
-        "includes": INCLUDES,
+        "includes": INCLUDES + (["nhs_urgent_care"] if nhs_added else []),
+        "nhs_urgent_sites": nhs_added,
         "postcodes_filled": postcode_stats["filled"] if postcode_stats else 0,
         "tiles": sorted(tiles),
     }
@@ -228,7 +345,9 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     use_fill = os.environ.get("FILL_POSTCODES") == "1"
-    result = build(sys.argv[1], sys.argv[2], fill=fill_postcodes if use_fill else None)
+    use_nhs = os.environ.get("ADD_NHS_URGENT") == "1"
+    result = build(sys.argv[1], sys.argv[2], fill=fill_postcodes if use_fill else None,
+                   extra_sites=nhs_urgent_sites if use_nhs else None)
     print(f"Wrote {result['count']} facilities in {len(result['tiles'])} tiles")
     if result["count"] < 1000:
         sys.exit("Suspiciously few facilities; refusing to publish this snapshot")

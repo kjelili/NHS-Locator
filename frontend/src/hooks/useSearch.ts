@@ -4,6 +4,18 @@ import { searchApi } from '../services/api';
 import { Facility } from '../types/facility';
 import { SearchQuery, AutocompleteResult, DEFAULT_SEARCH_QUERY } from '../types/search';
 
+/** When a search finds nothing nearby, it's retried at these radii before giving up. */
+export const WIDER_RADII_KM = [25, 50];
+
+export interface LastSearch {
+  types: string[];
+  /** Radius the person asked for */
+  requestedKm: number;
+  /** Radius the results came from (bigger if we had to widen) */
+  radiusKm: number;
+  count: number;
+}
+
 interface UseSearchReturn {
   results: Facility[];
   total: number;
@@ -19,6 +31,7 @@ interface UseSearchReturn {
   loadMore: () => Promise<void>;
   clearResults: () => void;
   clearError: () => void;
+  lastSearch: LastSearch | null;
 }
 
 export function useSearch(): UseSearchReturn {
@@ -37,12 +50,14 @@ export function useSearch(): UseSearchReturn {
   const [interpretedQuery, setInterpretedQuery] = useState<string | null>(null);
   const [suggestedFilters, setSuggestedFilters] = useState<string[]>([]);
   const [relatedSearches, setRelatedSearches] = useState<string[]>([]);
+  const [lastSearch, setLastSearch] = useState<LastSearch | null>(null);
 
   const clearError = useCallback(() => {
     setError(null);
   }, []);
 
   const search = useCallback(async (query?: string) => {
+    setLastSearch(null);
     // Get CURRENT state from store at time of search (not from closure)
     const currentState = useAppStore.getState();
     const currentLocation = currentState.userLocation;
@@ -117,48 +132,12 @@ export function useSearch(): UseSearchReturn {
     }
   }, [setSearchResults, setIsSearching, addToSearchHistory]);
 
-  const quickSearch = useCallback(async (type: string, radiusKm: number = 10) => {
-    // Get CURRENT location from store at time of search (not from closure)
-    const currentState = useAppStore.getState();
-    const currentLocation = currentState.userLocation;
-    
-    // Use default location if no user location
-    const lat = currentLocation?.latitude ?? 51.5074;
-    const lng = currentLocation?.longitude ?? -0.1278;
-    
-    console.log('🔍 Quick search for:', type, 'with radius:', radiusKm, 'km');
-    console.log('📍 Using CURRENT location:', lat.toFixed(4), lng.toFixed(4), currentLocation ? `(${currentLocation.name || 'user location'})` : '(default: London)');
-
-    setIsLoading(true);
-    setIsSearching(true);
-    setError(null);
-
-    try {
-      const facilities = await searchApi.quickSearch(type, lat, lng, radiusKm);
-
-      setResults(facilities);
-      setSearchResults(facilities);
-      setTotal(facilities.length);
-      setHasMore(false);
-      setError(null);
-    } catch (err: any) {
-      console.error('Quick search error:', err);
-      
-      let errorMessage = 'Failed to search. Please try again.';
-      if (err.code === 'ERR_NETWORK') {
-        errorMessage = 'Network error. Please check your connection.';
-      }
-      
-      setError(errorMessage);
-    } finally {
-      setIsLoading(false);
-      setIsSearching(false);
-    }
-  }, [setSearchResults, setIsSearching]);
-
-  // Search several service types at once (e.g. picked on the welcome screen).
-  // Runs one type at a time: the first call fetches the area, the rest hit the cache.
-  const multiSearch = useCallback(async (types: string[], radiusKm: number = 10) => {
+  /**
+   * Search one or more service types. If nothing is found, widen the radius
+   * (to 25 then 50 km) rather than show an empty screen; lastSearch records
+   * what was asked and what radius the results come from.
+   */
+  const runSearch = useCallback(async (types: string[], radiusKm: number) => {
     if (types.length === 0) return;
     const currentLocation = useAppStore.getState().userLocation;
     const lat = currentLocation?.latitude ?? 51.5074;
@@ -169,35 +148,55 @@ export function useSearch(): UseSearchReturn {
     setError(null);
 
     try {
-      const seen = new Set<string>();
-      const merged: Facility[] = [];
-      let failures = 0;
-      for (const type of types) {
-        try {
-          for (const f of await searchApi.quickSearch(type, lat, lng, radiusKm)) {
-            if (!seen.has(f.id)) {
-              seen.add(f.id);
-              merged.push(f);
+      let merged: Facility[] = [];
+      let usedKm = radiusKm;
+      for (const km of [radiusKm, ...WIDER_RADII_KM.filter((r) => r > radiusKm)]) {
+        const seen = new Set<string>();
+        merged = [];
+        let failures = 0;
+        for (const type of types) {
+          try {
+            for (const f of await searchApi.quickSearch(type, lat, lng, km)) {
+              if (!seen.has(f.id)) {
+                seen.add(f.id);
+                merged.push(f);
+              }
             }
+          } catch (err) {
+            failures += 1;
+            console.error('Search failed for', type, err);
           }
-        } catch (err) {
-          failures += 1;
-          console.error('Search failed for', type, err);
         }
+        if (failures === types.length) throw new Error('All searches failed');
+        usedKm = km;
+        if (merged.length > 0) break;
       }
-      if (failures === types.length) throw new Error('All searches failed');
       merged.sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity));
       setResults(merged);
       setSearchResults(merged);
       setTotal(merged.length);
       setHasMore(false);
+      setLastSearch({ types, requestedKm: radiusKm, radiusKm: usedKm, count: merged.length });
     } catch {
+      setLastSearch(null);
       setError('Service data is temporarily unavailable. Please try again in a few minutes.');
     } finally {
       setIsLoading(false);
       setIsSearching(false);
     }
   }, [setSearchResults, setIsSearching]);
+
+  const quickSearch = useCallback(
+    (type: string, radiusKm: number = 10) => runSearch([type], radiusKm),
+    [runSearch]
+  );
+
+  // Search several service types at once (e.g. picked on the welcome screen).
+  // Runs one type at a time: the first call fetches the area, the rest hit the cache.
+  const multiSearch = useCallback(
+    (types: string[], radiusKm: number = 10) => runSearch(types, radiusKm),
+    [runSearch]
+  );
 
   const loadMore = useCallback(async () => {
     if (!hasMore || isLoading) return;
@@ -243,6 +242,7 @@ export function useSearch(): UseSearchReturn {
 
   const clearResults = useCallback(() => {
     setResults([]);
+    setLastSearch(null);
     setTotal(0);
     setHasMore(false);
     setPage(1);
@@ -267,6 +267,7 @@ export function useSearch(): UseSearchReturn {
     loadMore,
     clearResults,
     clearError,
+    lastSearch,
   };
 }
 

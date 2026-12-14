@@ -19,13 +19,14 @@ import SymptomChecker from '../SymptomChecker/SymptomChecker';
 import HealthTips from '../HealthTips/HealthTips';
 import RecentVisits from '../History/RecentVisits';
 import ResultsView from '../Results/ResultsView';
+import NoResults, { searchPhrase } from '../Results/NoResults';
 import FilterPanel from '../Filters/FilterPanel';
 import ComparePanel from '../Compare/ComparePanel';
 
 export default function Home() {
   const { userLocation, viewMode, searchResults, setSearchResults, setUserLocation, hasGrantedLocationPermission, searchFilters } = useAppStore();
   const { locationName, isLoading: isLoadingLocation, requestLocation } = useLocation();
-  const { results, isLoading: isSearching, search, quickSearch, multiSearch, clearResults, error: searchError } = useSearch();
+  const { results, isLoading: isSearching, search, quickSearch, multiSearch, clearResults, error: searchError, lastSearch } = useSearch();
   const routerLocation = useRouterLocation();
   const navigate = useNavigate();
   const ranWelcomeSearch = useRef(false);
@@ -325,6 +326,12 @@ export default function Home() {
               exit={{ opacity: 0 }}
               className="flex-1"
             >
+              {lastSearch && lastSearch.count > 0 && lastSearch.radiusKm > lastSearch.requestedKm && (
+                <p role="status" className="max-w-3xl mx-auto mt-3 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                  No {searchPhrase(lastSearch.types)} within {lastSearch.requestedKm} km, so we're showing the nearest
+                  within {lastSearch.radiusKm} km.
+                </p>
+              )}
               <ResultsView
                 facilities={filteredResults}
                 unfilteredCount={displayResults.length}
@@ -336,9 +343,17 @@ export default function Home() {
           )}
         </AnimatePresence>
 
+        {/* A search ran and found nothing, even after widening */}
+        {!hasResults && !isSearching && lastSearch && lastSearch.count === 0 && (
+          <NoResults
+            search={lastSearch}
+            onWiden={(km) => (lastSearch.types.length === 1 ? quickSearch(lastSearch.types[0], km) : multiSearch(lastSearch.types, km))}
+          />
+        )}
+
         {/* Empty State */}
         <AnimatePresence>
-          {!hasResults && !isSearching && (
+          {!hasResults && !isSearching && !(lastSearch && lastSearch.count === 0) && (
             <motion.section 
               key="empty"
               initial={{ opacity: 0 }}
