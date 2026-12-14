@@ -148,3 +148,29 @@ def test_nhs_urgent_sites_filters_dedupes_and_names():
     def down(url):
         raise OSError("ODS down")
     assert nhs_urgent_sites(fetch=down, geocode=fake_geocode) == []
+
+
+def test_verified_urgent_fills_and_adds_sites():
+    import json, os
+    from build_health_tiles import apply_verified_urgent, VERIFIED_URGENT
+    with open(VERIFIED_URGENT, encoding="utf-8") as f:
+        verified = json.load(f)["sites"]
+    assert all(v["source"].startswith("https://") and v["checked"] for v in verified)
+    ods = [{"type": "node", "id": 1, "lat": 54.9833, "lon": -1.6601, "tags": {
+        "healthcare": "urgent_care", "name": "Ponteland Road Urgent Treatment Centre",
+        "addr:postcode": "NE5 3AE", "x:source": "nhs_ods"}}]
+    out = apply_verified_urgent(ods, verified, geocode=lambda pcs: {pc: (54.98, -1.62) for pc in pcs})
+    by_pc = {e["tags"]["addr:postcode"]: e["tags"] for e in out}
+    assert set(by_pc) == {"NE5 3AE", "NE1 4LP", "NE6 1SG"}  # RVI and Molineux added, Ponteland filled
+    assert len(out) == 3
+    assert by_pc["NE5 3AE"]["phone"] == "0191 271 9030"
+    assert by_pc["NE5 3AE"]["opening_hours"] == "Mo-Su 08:00-22:00"
+    assert by_pc["NE5 3AE"]["addr:street"] == "169 Ponteland Road"
+    assert by_pc["NE1 4LP"]["name"] == "Royal Victoria Infirmary Urgent Treatment Centre"
+    assert by_pc["NE1 4LP"]["opening_hours"] == "Mo-Su 08:00-24:00"
+    assert by_pc["NE1 4LP"]["x:source"].startswith("https://www.newcastle-hospitals.nhs.uk/")
+    # geocoding down: existing sites still filled, nothing invented
+    def down(pcs):
+        raise OSError("down")
+    out2 = apply_verified_urgent(ods, verified, geocode=down)
+    assert len(out2) == 1 and out2[0]["tags"]["phone"] == "0191 271 9030"

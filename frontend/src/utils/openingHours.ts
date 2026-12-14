@@ -242,7 +242,7 @@ export function weeklyHours(
         is_24_hours: false,
         open_time: hhmm(intervals[0][0]),
         close_time: hhmm(intervals[intervals.length - 1][1]),
-        display: intervals.map(([s, e]) => `${hhmm(s)}–${hhmm(e)}`).join(', '),
+        display: intervals.map(([s, e]) => `${hhmm(s)}–${e === 1440 ? 'midnight' : hhmm(e)}`).join(', '),
       };
     }
   });
