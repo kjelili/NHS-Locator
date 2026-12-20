@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-19T09:38:29Z",
+ "generated_at": "2026-12-20T10:25:53Z",
  "source": "OpenStreetMap contributors (ODbL), via Geofabrik united-kingdom extract",
  "tile_lat": 0.2,
  "tile_lon": 0.3,
- "count": 75783,
+ "count": 75793,
  "includes": [
   "defibrillator",
   "nhs_urgent_care"
  ],
  "nhs_urgent_sites": 308,
- "postcodes_filled": 44009,
+ "postcodes_filled": 44016,
  "tiles": [
   "249_-18",
   "249_-21",
